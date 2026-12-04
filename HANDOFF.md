@@ -158,3 +158,9 @@
   - Updated `index.html` and `js/app.js` with Manthan Sawant's bio, KVMIT/Advantech education, Thepiecraft Marketing / PsmCodes / Beyond The Click journey, PieCraft CRM / Irani Shawarma POS / Avirena Jewels / Mumbai Bazar projects, GitHub (`@Mannyyy-15`), Instagram (`@mannyyy.15_`), WhatsApp (`+917709705558`), and email (`manthansawant2007@gmail.com`).
   - Removed James Chugh's Wall of Portfolios badge, Calendly booking, LastLook App Store link, Apple Music playlist, and voiceover tour trigger while preserving all painted-valley, doodle, 3D work-box, carousel, draggable desk, and notes-wall animations.
   - Verified `node --check js/app.js` (0 errors) and HTTP `200` across all routes and new assets.
+
+## Entry 17 — Fixed `LM[st.id] is not a function` Crash in Journey Map (`drawMap`)
+- **Date:** 2026-12-04
+- **Status:** Fixed, syntax verified, and pushed to GitHub.
+- **Root Cause:** Updating `STOPS` IDs to `virar`, `kvmit`, `beyond`, `psmcodes`, `thepiecraft`, and `transfer` caused `LM[st.id]` in `drawMap()` (`app.js:690`) to be `undefined`, halting execution before hero WebGL and scroll animations initialized.
+- **Fix:** Mapped `LM` landmark renderers for all 6 new stop IDs with a safe fallback (`LM[st.id] || LM.creator`), verified `node --check js/app.js` passes, and pushed to `main`.
