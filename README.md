@@ -1,6 +1,6 @@
-# Manthan Sawant (#04) — Portfolio
+# Manthan Sawant — Portfolio
 
-Interactive, scroll-driven portfolio of **Manthan Sawant (#04)** — Full-Stack & Application Developer specializing in Headless Shopify (Hydrogen), Next.js, React, TypeScript, Node.js, SaaS & CRM platforms.
+Interactive, scroll-driven portfolio of **Manthan Sawant** — Full-Stack & Application Developer specializing in Headless Shopify (Hydrogen), Next.js, React, TypeScript, Node.js, SaaS & CRM platforms.
 
 ## Folder Structure
 

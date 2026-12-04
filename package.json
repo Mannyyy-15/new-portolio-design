@@ -1,7 +1,7 @@
 {
   "name": "manthan-sawant-portfolio",
   "version": "1.0.0",
-  "description": "Portfolio of Manthan Sawant #04 — Full-Stack & Application Developer",
+  "description": "Portfolio of Manthan Sawant — Full-Stack & Application Developer",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
