@@ -1,6 +1,6 @@
 let memoryNotes = [];
 
-export default function handler(req, res) {
+module.exports = (req, res) => {
   if (req.method === 'POST') {
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
@@ -17,4 +17,4 @@ export default function handler(req, res) {
     }
   }
   return res.status(200).json({ notes: memoryNotes });
-}
+};

@@ -201,3 +201,12 @@
   - Copied all 11 remaining `/v2/` static assets from `images/` into `v2/` (`gramophone.png`, `sky.webp`, `cloud_s.webp`, `tear.png`, `phone-day.webp`, `phone-night.webp`, `ed-users1.webp`, `featured-pill.webp`, `ph.webp`, `ph2.webp`, `ph3.webp`) so Vercel serves every asset without fallback.
   - Added `api/notes.js` and `api/visits.js` Vercel serverless functions.
   - Added `vercel.json` with SPA rewrites (`/work/:path*`, `/journey`, `/about`, `/contact` -> `/index.html`).
+
+## Entry 23 — Fixed Vercel Static Asset 404s (`css/`, `js/`, `v2/`)
+- **Date:** 2026-12-04
+- **Status:** Fixed and pushed to GitHub for Vercel auto-redeploy.
+- **Root Cause:** Having `server.js` at the repository root triggered Vercel's zero-config Node.js entrypoint detection instead of serving the project as a static site + `/api/*` serverless functions, causing `/css/styles.css`, `/js/app.js`, and `/v2/*` to return `404`. Also converted `api/*.js` to CommonJS (`module.exports`) to match `package.json`.
+- **Changes Made:**
+  - Moved `server.js` to `scripts/dev-server.js` (with `ROOT = path.resolve(__dirname, '..')`) and updated `package.json` `start`/`dev` scripts.
+  - Updated `vercel.json` with `"framework": null`, `"buildCommand": ""`, `"outputDirectory": "."`.
+  - Converted `api/notes.js` and `api/visits.js` to CommonJS `module.exports`.
