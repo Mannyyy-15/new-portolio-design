@@ -193,3 +193,11 @@
 - **Status:** Fixed Notes Wall pinning, verified, and pushed to GitHub.
 - **Root Cause:** `server.js` returned `{ notes: [] }` for both `GET` and `POST /api/notes`, whereas `js/app.js` expects `POST /api/notes` to return `{ ok: true, note }` (`app.js:3441`).
 - **Fix:** Added JSON body parsing, public-field sanitization (stripping `email`), and local `notes.json` persistence in `server.js` (added `notes.json` to `.gitignore`).
+
+## Entry 22 — Vercel Deployment Prep (`vercel.json`, `api/notes.js`, `api/visits.js`, `v2/` Static Assets)
+- **Date:** 2026-12-04
+- **Status:** Repo is Vercel-ready and pushed to GitHub; blocked on Vercel CLI auth (`samashadshaikh78-4927` lacks access to `mannyyy2007s-projects`).
+- **Changes Made:**
+  - Copied all 11 remaining `/v2/` static assets from `images/` into `v2/` (`gramophone.png`, `sky.webp`, `cloud_s.webp`, `tear.png`, `phone-day.webp`, `phone-night.webp`, `ed-users1.webp`, `featured-pill.webp`, `ph.webp`, `ph2.webp`, `ph3.webp`) so Vercel serves every asset without fallback.
+  - Added `api/notes.js` and `api/visits.js` Vercel serverless functions.
+  - Added `vercel.json` with SPA rewrites (`/work/:path*`, `/journey`, `/about`, `/contact` -> `/index.html`).
