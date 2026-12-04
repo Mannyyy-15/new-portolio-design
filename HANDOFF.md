@@ -187,3 +187,9 @@
   - Generated pixel-aligned Makoto Shinkai-style Day (`images/hero-manthan-anime-day.jpg`) and Night (`images/hero-manthan-anime-night.jpg`) coastal Mumbai hero illustrations featuring Manthan playing football beside a glowing laptop, KVMIT campus, PsmCodes lakeside studio, Thepiecraft ridge office, and PieCraft CRM terrace desk.
   - Wired both images into `index.html`, `css/styles.css` (`.pmir` edge mirrors & `.stage` fallback), and `js/app.js` (WebGL2 day/night textures, neutral depth `d = .45`, and updated `SPOT` / hotspot / pin coordinates).
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 21 — Implemented Persistent `POST /api/notes` in `server.js`
+- **Date:** 2026-12-04
+- **Status:** Fixed Notes Wall pinning, verified, and pushed to GitHub.
+- **Root Cause:** `server.js` returned `{ notes: [] }` for both `GET` and `POST /api/notes`, whereas `js/app.js` expects `POST /api/notes` to return `{ ok: true, note }` (`app.js:3441`).
+- **Fix:** Added JSON body parsing, public-field sanitization (stripping `email`), and local `notes.json` persistence in `server.js` (added `notes.json` to `.gitignore`).

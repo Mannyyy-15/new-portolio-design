@@ -25,6 +25,17 @@ const MIME = {
   '.webm': 'video/webm'
 };
 
+const NOTES_FILE = path.join(ROOT, 'notes.json');
+const readNotes = () => {
+  try {
+    if (fs.existsSync(NOTES_FILE)) {
+      const data = JSON.parse(fs.readFileSync(NOTES_FILE, 'utf8'));
+      if (Array.isArray(data)) return data;
+    }
+  } catch (_) {}
+  return [];
+};
+
 const server = http.createServer(async (req, res) => {
   let urlPath = req.url.split('?')[0];
 
@@ -33,8 +44,27 @@ const server = http.createServer(async (req, res) => {
   if (v2Idx > 0) urlPath = urlPath.slice(v2Idx);
 
   if (urlPath === '/api/notes') {
+    if (req.method === 'POST') {
+      let raw = '';
+      req.on('data', chunk => { raw += chunk; if (raw.length > 1e6) req.destroy(); });
+      req.on('end', () => {
+        try {
+          const body = JSON.parse(raw || '{}');
+          const { email, ...pub } = body;
+          const note = { id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...pub, at: body.at || Date.now() };
+          const notes = [note, ...readNotes()].slice(0, 200);
+          fs.writeFileSync(NOTES_FILE, JSON.stringify(notes, null, 2), 'utf8');
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, note }));
+        } catch (_) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'invalid' }));
+        }
+      });
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ notes: [] }));
+    return res.end(JSON.stringify({ notes: readNotes() }));
   }
   if (urlPath === '/api/visits') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
