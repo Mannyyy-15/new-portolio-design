@@ -1,0 +1,9 @@
+{
+  "name": "jameschugh-com-reconstructed",
+  "version": "1.0.0",
+  "description": "Reconstructed and organized local build of jameschugh.com",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

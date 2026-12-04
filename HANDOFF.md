@@ -1,0 +1,138 @@
+# Handoff Log
+
+## Entry 1 — Initial Audit & Plan Created
+- **Date:** 2026-12-04
+- **Status:** Plan created in `PLAN.md`.
+- **Workspace State:**
+  - `index.html` (1.48 MB) — contains 2 `<style>` tags, 7 `<script>` tags, 58 external `https://` references.
+  - `index_1.html` (1.30 MB) — secondary snapshot.
+  - `images/` — 43 image/icon assets (`.webp`, `.png`, `.jpg`, `.svg`).
+  - `fonts/` — `unbounded-900.woff2`.
+  - `js/` — `lenis.min.js`, `script.js`.
+  - `site.webmanifest` — present.
+- **Next Step:** Extract inline CSS and JS from `index.html` into `css/` and `js/`, and verify all asset paths.
+
+## Entry 2 — CSS/JS Extraction & Project Setup
+- **Date:** 2026-12-04
+- **Status:** Extraction complete, project files initialized.
+- **Changes Made:**
+  - Extracted 2 inline `<style>` blocks from `index.html` into `css/styles.css` (698,841 bytes).
+  - Extracted 3 large inline `<script>` blocks from `index.html` into `js/app.js` (553,637 bytes).
+  - Cleaned UTF-8 mojibake in `index.html` (reduced from 1,484,267 bytes to 231,928 bytes).
+  - Verified all 49 local asset references (`images/`, `fonts/`, `js/`, `css/`) exist on disk (`0` missing).
+  - Added `package.json` (`npm start` / `npm run dev` on port 3000) and `.gitignore`.
+- **Next Step:** Verify the site serves cleanly over HTTP and update `HANDOFF.md` with verification results.
+
+## Entry 3 — Local HTTP Verification Complete
+- **Date:** 2026-12-04
+- **Status:** All checks passed.
+- **Verification Results:**
+  - Local HTTP check on port 3456 returned `200 OK` for `/`, `/css/styles.css`, `/js/app.js`, `/js/script.js`, `/js/lenis.min.js`, and `/fonts/unbounded-900.woff2`.
+  - Ready to run locally with `npm start` (serves on `http://localhost:3000`).
+
+## Entry 4 — Fixed CSS Asset Paths & Script Execution Order
+- **Date:** 2026-12-04
+- **Status:** Fixed 404s and animation/scroll script ordering.
+- **Changes Made:**
+  - Updated 23 relative `url(images/...)` and `url(fonts/...)` references in `css/styles.css` to `url(../images/...)` and `url(../fonts/...)` (resolving `/css/images/*` and `/css/fonts/*` 404s).
+  - Moved `<script src="js/app.js"></script>` in `index.html` to immediately follow `<script src="js/lenis.min.js"></script>` so `Lenis` and all DOM elements are ready when `app.js` executes.
+- **Next Step:** User to hard-refresh `http://localhost:3000` and verify scroll/animations.
+
+## Entry 5 — Fixed SyntaxError in `js/app.js`
+- **Date:** 2026-12-04
+- **Status:** `js/app.js` passes `node --check` with 0 syntax errors.
+- **Changes Made:**
+  - Fixed HTML-entity decoding corruption from `saveweb2zip` on line 3132 of `js/app.js` (`'''` -> `'&#39;'`, plus restored `&amp;`, `&lt;`, `&gt;`, `&quot;`).
+- **Next Step:** Hard-refresh `http://localhost:3000` to verify all sections and scroll animations work.
+
+## Entry 6 — Guarded `nwModal` in `js/app.js`
+- **Date:** 2026-12-04
+- **Status:** Fixed `TypeError: Failed to execute 'appendChild' on 'Node'` at `app.js:3359`.
+- **Changes Made:**
+  - Guarded `if (nwModal) document.body.appendChild(nwModal);` on line 3359 of `js/app.js` so the script continues executing lines 3360–4269 without crashing.
+- **Next Step:** User to hard-refresh `http://localhost:3000` and verify all sections.
+
+## Entry 7 — Downloaded Missing `/v2/` Assets & Added `server.js`
+- **Date:** 2026-12-04
+- **Status:** Missing `/v2/` assets downloaded/mapped; custom Node server added.
+- **Changes Made:**
+  - Downloaded `v2/h/depth2.png` (28,422 bytes) and `v2/cv/James-Chugh-CV.pdf` (100,910 bytes) from `https://www.jameschugh.com/`.
+  - Mapped `v2/h/plate.webp`, `v2/b/8x.webp`, and `v2/b/datecrew-2.webp` from `images/`.
+  - Added `server.js` and updated `package.json` (`npm start` -> `node server.js`) to serve static files with proper MIME types and handle `/api/notes` (`200`) and `/_vercel/*` (`204`) without 404s.
+- **Next Step:** Restart `npm start` and hard-refresh `http://localhost:3000`.
+
+## Entry 6 — Guarded `nwModal` in `js/app.js`
+- **Date:** 2026-12-04
+- **Status:** Fixed `TypeError: Failed to execute 'appendChild' on 'Node'` at `app.js:3359`.
+- **Changes Made:**
+  - Guarded `if (nwModal) document.body.appendChild(nwModal);` on line 3359 of `js/app.js` so the script continues executing lines 3360–4269 without crashing.
+- **Next Step:** User to hard-refresh `http://localhost:3000` and verify all sections.
+
+## Entry 7 — Downloaded Missing `/v2/` Assets & Added `server.js`
+- **Date:** 2026-12-04
+- **Status:** Missing `/v2/` assets downloaded/mapped; custom Node server added.
+- **Changes Made:**
+  - Downloaded `v2/h/depth2.png` (28,422 bytes) and `v2/cv/James-Chugh-CV.pdf` (100,910 bytes) from `https://www.jameschugh.com/`.
+  - Mapped `v2/h/plate.webp`, `v2/b/8x.webp`, and `v2/b/datecrew-2.webp` from `images/`.
+  - Added `server.js` and updated `package.json` (`npm start` -> `node server.js`) to serve static files with proper MIME types and handle `/api/notes` (`200`) and `/_vercel/*` (`204`) without 404s.
+- **Next Step:** Restart `npm start` and hard-refresh `http://localhost:3000`.
+
+## Entry 8 — Fixed Script Placement (`#nwModal` / `#nwClose` Null) & `/v2/` Asset Fallback
+- **Date:** 2026-12-04
+- **Status:** Fixed `app.js:3396` null `addEventListener` crash and `/v2/` 404s.
+- **Changes Made:**
+  - Moved `<script defer src="js/app.js"></script>` to immediately before `</body>` in `index.html` so `#nwModal`, `#nwClose`, and all DOM nodes exist before `app.js` runs.
+  - Updated `server.js` so any `/v2/.../<filename>` request automatically falls back to `images/<filename>` when not present in `v2/`.
+- **Next Step:** Start/restart `npm start` (`node server.js`) and hard-refresh `http://localhost:3000`.
+
+## Entry 9 — Added `/api/visits` & Restarted Port 3000 with `server.js`
+- **Date:** 2026-12-04
+- **Status:** `node server.js` is live on port 3000; all 404s resolved.
+- **Changes Made:**
+  - Added `/api/visits` handler (`200 OK`) in `server.js`.
+  - Stopped the old `serve` process on port 3000 and started `node server.js` on port 3000.
+  - Verified live HTTP responses on `http://localhost:3000` for `/v2/s/logo-eazydiner.webp` (`200`), `/v2/h/cloud_s.webp` (`200`), `/api/notes` (`200`), `/api/visits` (`200`), and `/_vercel/insights/view` (`204`).
+
+## Entry 10 — Rebuilt from Pristine Live `https://www.jameschugh.com/` Source
+- **Date:** 2026-12-04
+- **Status:** Clean un-hydrated HTML, CSS, and JS extracted directly from live site; syntax verified.
+- **Root Cause Found:**
+  - The original `saveweb2zip` `index.html` (1.48 MB) was a post-hydration DOM snapshot where `#tell` ("How I got here") had already been split into `<span class="w">` elements, `#doodles`, `#process` ("How I work"), `#notes`, etc. had already been mutated, and inline `<script>` entities had been corrupted.
+- **Changes Made:**
+  - Fetched the pristine un-hydrated `index.html` from `https://www.jameschugh.com/`.
+  - Extracted clean `css/styles.css` (698,701 bytes) with root-relative `url(/...)` paths.
+  - Extracted clean `js/app.js` (553,700 bytes, passes `node --check` with 0 errors).
+  - Kept clean un-hydrated `index.html` (47,134 bytes) with `<script defer src="/js/app.js"></script>` after `js/lenis.min.js`.
+  - Updated `server.js` with `.wav`/`.mp3`/`.ogg`/`.mp4`/`.webm` MIME types and automatic download+cache fallback from `https://www.jameschugh.com` for any missing `/v2/*` asset (including `/v2/sfx/*`, `/v2/tour/*`, `/v2/cs/*`, etc.).
+- **Next Step:** Hard-refresh `http://localhost:3000` and verify all sections, animations, and SFX.
+
+## Entry 11 — Fixed SVG `url(#...)` / `url(%23...)` CSS Corruption & Added `no-store` Cache Headers
+- **Date:** 2026-12-04
+- **Status:** `css/styles.css` verified byte-for-byte identical to live CSS (with `v2/` -> `/v2/`).
+- **Root Cause Found:**
+  - `build_clean.js` had rewritten 28 SVG fragment references (`url(#swAg)`, `url(#swLg)`, and 26 `url(%23c)`/`url(%23s)`/`url(%23n)` inside `data:image/svg+xml` filters) to `url(/#...)` and `url(/%23...)`, breaking CSS paper/grain filters and SVG masks.
+- **Changes Made:**
+  - Restored all 28 SVG fragment URLs in `css/styles.css`; verified exact match against live CSS.
+  - Restored the synchronous `<head>` theme-initialization script in `index.html` so `data-theme` is set before first paint.
+  - Added `Cache-Control: no-store` for `.html`, `.css`, and `.js` in `server.js` and restarted `node server.js` on port 3000.
+
+## Entry 12 — Restored Missing `<script defer src="/js/app.js"></script>` in `index.html`
+- **Date:** 2026-12-04
+- **Status:** Fixed — `app.js` was accidentally stripped by an earlier `edit_file` call and is now restored after `js/lenis.min.js`.
+- **Verification:** Confirmed `app.js script tags in index.html: 1`.
+
+## Entry 13 — Fixed Nested Route Asset 404s (`/work/v2/*`) & SPA Route Fallback
+- **Date:** 2026-12-04
+- **Status:** Root-relative paths and SPA routing verified.
+- **Changes Made:**
+  - Converted relative `v2/` and `js/` paths in `index.html` and `v2/` template strings in `js/app.js` to root-relative (`/v2/`, `/js/`) so opening case studies (`/work/<slug>`) never resolves assets under `/work/v2/`.
+  - Updated `server.js` to normalize nested `/<route>/v2/*` paths to `/v2/*` and serve `index.html` for extensionless SPA routes (e.g., `/work/coupon`).
+  - Verified `/work/v2/icon/favicon.svg`, `/work/v2/icon/favicon-32.png`, `/work/v2/b/prodyt.webp`, and `/work/coupon` all return `200 OK` (tested on port 3458).
+- **Note:** `The AudioContext was not allowed to start` is Chrome's standard autoplay policy notice when audio is unlocked before a pointer/key user gesture and is harmless.
+
+## Entry 14 — Git Initialization & GitHub Push (`Mannyyy-15/new-portolio-design`)
+- **Date:** 2026-12-04
+- **Status:** Ready to push to `https://github.com/Mannyyy-15/new-portolio-design`.
+- **Changes Made:**
+  - Switched `gh` active account to `Mannyyy-15`.
+  - Initialized local git repository on `main`, committed reconstructed site (`index.html`, `css/`, `js/`, `images/`, `fonts/`, `v2/`, `server.js`, `package.json`, `PLAN.md`, `HANDOFF.md`), and pushed to GitHub.
