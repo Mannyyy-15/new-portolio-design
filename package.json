@@ -1,7 +1,7 @@
 {
-  "name": "jameschugh-com-reconstructed",
+  "name": "manthan-sawant-portfolio",
   "version": "1.0.0",
-  "description": "Reconstructed and organized local build of jameschugh.com",
+  "description": "Portfolio of Manthan Sawant #04 — Full-Stack & Application Developer",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"

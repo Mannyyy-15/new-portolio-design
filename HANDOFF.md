@@ -147,3 +147,14 @@
   - Generalized `ROUTED` in `js/app.js` so it no longer checks `jameschugh.com`.
 - **Remaining Personal References (kept intact for portfolio content unless user wants them replaced):**
   - Name/title (`James Chugh`), email (`hello@jameschugh.com`), LinkedIn (`linkedin.com/in/jameschughh`), Instagram (`instagram.com/jamesknowswhy`), Calendly (`calendly.com/jameschughh/30min`), Framer case-study base (`uxwithjames.framer.website`), and `v2/cv/James-Chugh-CV.pdf`.
+
+## Entry 16 — Personalized Portfolio for Manthan Sawant (#04) & Cleaned Folder Structure
+- **Date:** 2026-12-04
+- **Status:** Complete, verified, and pushed to `https://github.com/Mannyyy-15/new-portolio-design`.
+- **Changes Made:**
+  - Pulled real profile, experience, metrics, and project assets from `https://github.com/Mannyyy-15/manthan-new-portfolio`.
+  - Removed unused `index_1.html` and `v2/cv/James-Chugh-CV.pdf`, and added `README.md` + updated `package.json` & `site.webmanifest`.
+  - Copied Manthan's assets (`mannyyy_04_jersey.webp`, `piecraft_crm.jpg`, `irani_shawarma_pos.jpg`, `avirena_jewels.jpg`, `mumbai_bazar.jpg`, `project_web3d_showcase.jpg`, `project_backend_dashboard.jpg`, `project_workspace_ui.jpg`, favicons) into `images/`.
+  - Updated `index.html` and `js/app.js` with Manthan Sawant's bio, KVMIT/Advantech education, Thepiecraft Marketing / PsmCodes / Beyond The Click journey, PieCraft CRM / Irani Shawarma POS / Avirena Jewels / Mumbai Bazar projects, GitHub (`@Mannyyy-15`), Instagram (`@mannyyy.15_`), WhatsApp (`+917709705558`), and email (`manthansawant2007@gmail.com`).
+  - Removed James Chugh's Wall of Portfolios badge, Calendly booking, LastLook App Store link, Apple Music playlist, and voiceover tour trigger while preserving all painted-valley, doodle, 3D work-box, carousel, draggable desk, and notes-wall animations.
+  - Verified `node --check js/app.js` (0 errors) and HTTP `200` across all routes and new assets.
