@@ -40,10 +40,6 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, count: 1 }));
   }
-  if (urlPath.startsWith('/_vercel/')) {
-    res.writeHead(204);
-    return res.end();
-  }
 
   let filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {

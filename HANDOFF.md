@@ -136,3 +136,14 @@
 - **Changes Made:**
   - Switched `gh` active account to `Mannyyy-15`.
   - Initialized local git repository on `main`, committed reconstructed site (`index.html`, `css/`, `js/`, `images/`, `fonts/`, `v2/`, `server.js`, `package.json`, `PLAN.md`, `HANDOFF.md`), and pushed to GitHub.
+
+## Entry 15 — Removed Analytics/Tracking (`window.va`, Vercel Insights) & `jameschugh.com` Domain Meta/Routing Hooks
+- **Date:** 2026-12-04
+- **Status:** Tracking removed, syntax verified, pushed to GitHub.
+- **Changes Made:**
+  - Confirmed no GTM (`googletagmanager`/`gtag`), GA, Clarity, or Hotjar exists in the codebase.
+  - Removed Vercel Analytics (`window.va`, `/js/script.js` script tag, `js/script.js` file, and `/_vercel/` handler in `server.js`).
+  - Removed `<link rel="canonical" href="https://www.jameschugh.com/">` and `og:url` from `index.html`, and pointed `og:image` / `twitter:image` to local `/images/home-2.jpg`.
+  - Generalized `ROUTED` in `js/app.js` so it no longer checks `jameschugh.com`.
+- **Remaining Personal References (kept intact for portfolio content unless user wants them replaced):**
+  - Name/title (`James Chugh`), email (`hello@jameschugh.com`), LinkedIn (`linkedin.com/in/jameschughh`), Instagram (`instagram.com/jamesknowswhy`), Calendly (`calendly.com/jameschughh/30min`), Framer case-study base (`uxwithjames.framer.website`), and `v2/cv/James-Chugh-CV.pdf`.

@@ -2865,7 +2865,7 @@ void main() {
   const SITE = 'James Chugh';
   const CS_SLUG = { coupon: 'eazydiner', requests: 'makemytrip', swipr: 'swipr', traum: 'traum', lastlook: 'lastlook', campusx: 'campusx' };
   const SEC_PATH = { journey: ['journey', 'The journey'], work: ['work', 'Work'], life: ['about', 'About me'], hello: ['contact', 'Say hi'] };
-  const ROUTED = location.protocol.startsWith('http') && /(^|\.)jameschugh\.com$|\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
+  const ROUTED = location.protocol.startsWith('http');
   const HOME_TITLE = SITE;
   const csTitle = w => `${CS_NAME[w.id] || w.name} · ${w.co.split(' · ')[0]} | ${SITE}`;
   const idFromPath = () => { const m = location.pathname.match(/^\/work\/([a-z0-9-]+)\/?$/); if (!m) return null; return Object.keys(CS_SLUG).find(k => CS_SLUG[k] === m[1]) || null; };
