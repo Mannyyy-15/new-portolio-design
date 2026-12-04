@@ -179,3 +179,11 @@
 - **Changes Made:**
   - Removed all `#04` occurrences from `index.html`, `js/app.js`, `README.md`, `package.json`, `site.webmanifest`, and `v2/icon/site.webmanifest`.
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 20 — Wired Custom Anime Day & Night Hero Diorama
+- **Date:** 2026-12-04
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Generated pixel-aligned Makoto Shinkai-style Day (`images/hero-manthan-anime-day.jpg`) and Night (`images/hero-manthan-anime-night.jpg`) coastal Mumbai hero illustrations featuring Manthan playing football beside a glowing laptop, KVMIT campus, PsmCodes lakeside studio, Thepiecraft ridge office, and PieCraft CRM terrace desk.
+  - Wired both images into `index.html`, `css/styles.css` (`.pmir` edge mirrors & `.stage` fallback), and `js/app.js` (WebGL2 day/night textures, neutral depth `d = .45`, and updated `SPOT` / hotspot / pin coordinates).
+  - Verified `node --check js/app.js` passes and pushed to `main`.
