@@ -164,3 +164,11 @@
 - **Status:** Fixed, syntax verified, and pushed to GitHub.
 - **Root Cause:** Updating `STOPS` IDs to `virar`, `kvmit`, `beyond`, `psmcodes`, `thepiecraft`, and `transfer` caused `LM[st.id]` in `drawMap()` (`app.js:690`) to be `undefined`, halting execution before hero WebGL and scroll animations initialized.
 - **Fix:** Mapped `LM` landmark renderers for all 6 new stop IDs with a safe fallback (`LM[st.id] || LM.creator`), verified `node --check js/app.js` passes, and pushed to `main`.
+
+## Entry 18 — Full Sweep: 0 `james` / `chugh` References Remaining in Codebase
+- **Date:** 2026-12-04
+- **Status:** Verified 0 matches across `index.html`, `js/app.js`, `server.js`, `package.json`, `README.md`, and `site.webmanifest`.
+- **Changes Made:**
+  - Removed `jameschugh.com` upstream fallback from `server.js` (all required assets served locally).
+  - Replaced all remaining `James`, `James Chugh`, `@jamesknowswhy`, and `jameschughh` strings inside `js/app.js` (journey share card, case-study feedback form, signatures, and social links) with Manthan Sawant `#04` / `@mannyyy.15_` / `@Mannyyy-15`.
+  - Verified `node --check js/app.js` passes with 0 errors and pushed to `main`.

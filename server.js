@@ -49,15 +49,6 @@ const server = http.createServer(async (req, res) => {
     const fallback = path.join(ROOT, 'images', path.basename(urlPath));
     if (fs.existsSync(fallback) && fs.statSync(fallback).isFile()) {
       filePath = fallback;
-    } else {
-      try {
-        const upstream = await fetch('https://www.jameschugh.com' + urlPath);
-        if (upstream.ok) {
-          const buf = Buffer.from(await upstream.arrayBuffer());
-          fs.mkdirSync(path.dirname(filePath), { recursive: true });
-          fs.writeFileSync(filePath, buf);
-        }
-      } catch (_) {}
     }
   }
 
