@@ -1579,7 +1579,8 @@ function emailOk(e) {
   // one Tamil note on the wall, shown in English (the original was cut off at the 200-character limit)
   const NOTE_EN = [['படைப்பாற்றல், நேர்த்தியான', 'This portfolio is the finest expression of creativity, elegant design and meticulous craftsmanship. Its unique artistry and flawless creation are beautifully reflected in it.']];
   const noteEn = n => { const t = String(n.note || '').replace(/^["“\s]+/, ''), hit = NOTE_EN.find(([k]) => t.startsWith(k)); return hit ? { ...n, note: hit[1] } : n; };
-  const noteOk = n => !noteBlocked(n) && !noteShort(n.note) && !nonsense(n.note) && !fakeName(n.name) && !(n.company && fakeName(n.company)) && !(n.role && fakeName(n.role)) && /\p{L}/u.test(String(n.name || '')) && ![n.note, n.name, n.company, n.role].some(junkText);
+  const badWords = /\b(fuck|shit|bitch|asshole|bastard|cunt|dick|pussy|slut|whore|nigger|faggot|retard|madarchod|bhenchod|chutiya|gandu|harami|randi|bsdk|mc\b|bc\b|lund|lauda)\b/i;
+  const noteOk = n => !noteBlocked(n) && /\p{L}/u.test(String(n.note || '')) && !badWords.test([n.note, n.name, n.company, n.role].join(' '));
   function noteCard(n, k) {
     if (n.ghost) return `<button type="button" class="nw-card nw-ghost" data-open style="--r:${k % 2 ? 1.5 : -1.5}deg"><div><p>Your note could be here.</p><span>Write one ↗</span></div></button>`;
     const c = n._c || NOTE_COLORS[hashStr(n.id || n.name) % NOTE_COLORS.length];
@@ -1705,11 +1706,10 @@ function emailOk(e) {
     if (!name) { nwErr.textContent = 'Add your name.'; $('#nwName').focus(); return; }
     if (!emailOk(email)) { nwErr.textContent = 'That doesn’t look like a real email. Use your own address.'; $('#nwEmail').focus(); return; }
     if (!note) { nwErr.textContent = 'Write a little something.'; $('#nwNote').focus(); return; }
-    if (fakeName(name)) { nwErr.textContent = 'Use your real name.'; $('#nwName').focus(); return; }
-    if (fakeName($('#nwCo').value) || fakeName($('#nwRole').value)) { nwErr.textContent = 'Add your real company and role, or leave them empty.'; $('#nwCo').focus(); return; }
-    if (nonsense(note)) { nwErr.textContent = 'That doesn’t read like a real note. Say something specific about the work.'; $('#nwNote').focus(); return; }
-    if (noteShort(note)) { nwErr.textContent = 'Write a little more, at least a couple of words.'; $('#nwNote').focus(); return; }
-    if (junkText(note) || junkText(name) || junkText($('#nwCo').value) || junkText($('#nwRole').value)) { nwErr.textContent = 'That doesn’t look like real words. Try again?'; $('#nwNote').focus(); return; }
+    const badWords = /\b(fuck|shit|bitch|asshole|bastard|cunt|dick|pussy|slut|whore|nigger|faggot|retard|madarchod|bhenchod|chutiya|gandu|harami|randi|bsdk|mc\b|bc\b|lund|lauda)\b/i;
+    const allText = [name, note, $('#nwCo').value, $('#nwRole').value].join(' ');
+    if (badWords.test(allText)) { nwErr.textContent = 'Please keep it respectful.'; $('#nwNote').focus(); return; }
+    if (junkText(note)) { nwErr.textContent = 'That doesn\'t look like a real note. Try again?'; $('#nwNote').focus(); return; }
     const go = $('#nwGo'); go.disabled = true; nwErr.textContent = '';
     const company = $('#nwCo').value.trim().slice(0, 40), role = $('#nwRole').value.trim().slice(0, 40);
     // no logo picked? still try to recognise the company by name, alias or its Simple Icons slug
