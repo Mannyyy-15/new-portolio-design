@@ -221,3 +221,33 @@
   - Notes now also save to `localStorage` (`jc-notes`), so a note survives a refresh even when the serverless instance forgets it.
   - `api/notes.js` writes to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set (Storage → Blob in the Vercel dashboard), otherwise falls back to per-instance memory.
 - **Known limit:** without `BLOB_READ_WRITE_TOKEN`, notes are durable only in the browser that wrote them (same device). Set the token for a wall shared across devices.
+
+
+## Entry 25 ? Continued Session + SEO/AEO/EEAT Hardening + Domain Update
+- **Date:** 2026-12-05
+- **Status:** Complete, verified, pushed to GitHub (main).
+- **Context:** Continued from `session-0b88dd01-5139-4e00-bbf1-104e86f2482b.md` (previous session hit 5-hour limit mid content/SEO pass).
+- **Changes Made:**
+  - Fixed leftover resume-mismatch caption "Avirena Jewels 3D" -> "Avirena Jewels" in `js/app.js`.
+  - SEO/technical: added `hreflang` (en-in, x-default), `og:locale` (en_IN), `og:image:type`, `twitter:image:alt`, `color-scheme`, `format-detection`, `apple-touch-icon sizes`, explicit image `width`/`height` + `decoding="async"` (hero keeps `fetchpriority`), and `aria-label`s on icon-only social links.
+  - JSON-LD (`@graph`, validated): enriched `Person` (description, email, knowsLanguage en/hi/mr, hasOccupation Mumbai, skills/knowsAbout) + added `WebSite` node + linked `ProfilePage` (`isPartOf`, description, dateModified). `sameAs` kept to verified profiles (GitHub, Instagram, LinkedIn).
+  - Unified contact email to `manthansawant2007@gmail.com`.
+  - Added `llms.txt` (AEO/entity summary: who Manthan Sawant is, role, location, experience, stack, projects, verified links).
+  - Updated domain references to `https://manthansawant.vercel.app/` in `index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`.
+  - Updated Chaat Lounge card/link to `https://chaatloungejogeshwari.com/` (`js/app.js`, `llms.txt`).
+- **Verification:** `node --check js/app.js` passed; JSON-LD parsed OK; image/asset reference check found no missing assets.
+
+## Entry 26 ? Notes/Visits Persistence Fixed (Vercel Private Blob) + UI/Modal Fixes
+- **Date:** 2026-12-05
+- **Status:** Fixed, pushed to GitHub (main). Vercel redeployed by user; live endpoint check returned `200 {"notes":[]}`.
+- **Root Cause:** Notes only appeared on the submitting device because the live save failed and the UI silently fell back to `localStorage`. `/api/notes` was not durably persisting on Vercel (ephemeral serverless memory; private Blob store not handled by the old code).
+- **Changes Made:**
+  - `api/notes.js`: persist notes via Vercel Blob using `@vercel/blob` + `BLOB_READ_WRITE_TOKEN` with `access: 'private'` (works with the connected private `manthan-notes` store); fallback to KV/Upstash REST env vars when configured; returns real errors (no fake success on Vercel without storage).
+  - `api/visits.js`: same durable storage support (Blob private / KV fallback); memory fallback only as last resort.
+  - Added `@vercel/blob` dependency in `package.json`.
+  - `js/app.js` (notes UI): no silent device-only fallback on submit failure; shows real save error (status/detail) and keeps the form so user can retry. Relaxed validation to block only abusive/bad language or obvious gibberish (removed "specific about the work / real name / write a little more" gating).
+  - `css/styles.css`: added missing `.nw-all` modal styles so the "View all notes / X notes pinned" overlay renders correctly (was leaking as plain text after footer).
+  - `scripts/dev-server.js`: honors `NOTES_FILE` / `VISITS_FILE` env vars and persists visits too (for Render disk deployments).
+- **Verification:** `node --check` passed for `js/app.js`, `api/notes.js`, `api/visits.js`, `scripts/dev-server.js`. Live `GET https://manthansawant.vercel.app/api/notes` returned `200 {"notes":[]}`.
+- **Important:** Any note submitted before this fix that appeared only on one phone was localStorage-only and was never stored on the server; it must be re-submitted after the fixed deploy.
+- **Follow-up (ops):** In Vercel, ensure `manthan-notes` Blob store is connected to project `manthansawant` (Production) so `BLOB_READ_WRITE_TOKEN` is present; redeploy after env changes. For Google indexing, verify domain in Search Console and submit `/sitemap.xml`.
