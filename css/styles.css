@@ -84,14 +84,15 @@ p, li, figcaption, blockquote, small, dd { text-wrap: pretty; }
 .cam { position: absolute; z-index: 2; left: 0; top: 0; transform-origin: 0 0; }
 .scene { position: absolute; inset: 0; }
 .ly { position: absolute; inset: 0; pointer-events: none; transform-origin: var(--fo, 52% 58%); }
-.ly > img { position: absolute; transition: filter .9s var(--ease), transform .9s var(--ease); }
+.ly > picture { display: contents; }
+.ly > img, .ly > picture > img { position: absolute; transition: filter .9s var(--ease), transform .9s var(--ease); }
 .ly .hot { position: absolute; pointer-events: auto; border-radius: 40% 40% 20% 20%; }
 .scene.focusing .ly:not(.on):not(.keep) > img { filter: saturate(.25) brightness(1.08) contrast(.82); }
 .scene.focusing .ly.on > img { filter: brightness(1.06) saturate(1.12) drop-shadow(0 0 18px rgba(255, 244, 200, .9)); }
 .ly.lift > img { transform: translateY(-1.2%); }
 /* the sunset landscape: one painted plate; picking a place lights that building up and dims the rest */
 .ly[data-id="radio"] { display: none; }   /* music lives in the top-right button */
-.ly > .plate { left: 0; top: 0; width: 100%; height: 100%; }
+.ly .plate { left: 0; top: 0; width: 100%; height: 100%; }
 /* the painting is drawn by a depth-aware shader (real parallax and a sharp zoom); the plain image is only the fallback */
 .gl-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: filter .9s var(--ease); pointer-events: none; }
 /* before the shader takes over, the strips around the painting are the painting itself folded over its edges (mirrored copies),
@@ -112,8 +113,8 @@ p, li, figcaption, blockquote, small, dd { text-wrap: pretty; }
 :root[data-theme="dark"] .gl-plate:not(.nt) { filter: brightness(.6) saturate(.82) contrast(1.05); }
 @media (max-width: 859px) { .gl-plate { display: none; } }
 .scene.focusing .plate { filter: saturate(.55) brightness(.86) contrast(.94); }
-.ly > .plate { transition: filter .9s var(--ease); }
-:root[data-theme="dark"] .ly > .plate { content: url("/images/hero-manthan-anime-night.webp"); }
+.ly .plate { transition: filter .9s var(--ease); }
+@media (min-width: 860px) { :root[data-theme="dark"] .ly .plate { content: url("/images/hero-manthan-anime-night.webp"); } }
 :root[data-theme="dark"] .scene.focusing .plate { filter: brightness(.7) saturate(.55); }
 /* a soft dark gradient behind the headline so white type reads on the bright clouds (desktop only); it sits in the scene, under the pins */
 .hero-scrim { display: none; }
@@ -2815,3 +2816,7 @@ html.touring #heroCopy, html.touring #hint, html.touring .places, html.touring .
 .tcap-x kbd { font: 600 10px/1 var(--sans); padding: 2px 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); }
 @media (max-width: 859px) { .tcap { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .tcap, .tcap.swap .tcap-in { transition: none; animation: none; } }
+
+/* desktop headline waits for its final size (see fitCopy) */
+@media (min-width: 860px) { .hero-copy.prefit { visibility: hidden; } }
+.stage:not(.laid) .cam .pin { visibility: hidden; }

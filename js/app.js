@@ -152,7 +152,7 @@
   const gain = (e, d) => 1 + e * (.02 + d * .12);
   // the painting's texture upload is heavy, so it starts once the headline has finished arriving (the plain image shows until then)
   setTimeout(function initGL() {
-    if (matchMedia('(max-width: 859px)').matches) { addEventListener('resize', () => { if (!gl && innerWidth >= 860) initGL(); }); }
+    if (matchMedia('(max-width: 859px)').matches) { const up = () => { if (!gl && innerWidth >= 860) { removeEventListener('resize', up); initGL(); } }; addEventListener('resize', up); return; }
     let g; try { g = glc.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (_) {}
     if (!g) return;
     const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; };
@@ -255,6 +255,7 @@ void main() {
     baseX = (vw - SW) * (mobile ? ax : .5); baseY = mobile ? vh - SH - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 92) * .55 : (vh - SH) * .5;
     if (gl) sizeGL();
     fitCopy();
+    stage.classList.add('laid');   // pins are placed now: until this first layout they would paint in the corner and jump (layout shift)
     if (mobile && !cur.ok) cur.s = 1;
     vTop = top(valley); vRange = Math.max(1, valley.offsetHeight - vh);
     if (!cur.ok) { cur.x = baseX - (cur.s - 1) * SW * .5; cur.y = baseY - (cur.s - 1) * SH * .55; cur.ok = true; }
@@ -441,6 +442,9 @@ void main() {
   setTimeout(() => stage.classList.add('ready'), 4700);
   if (!hoverable) hint.innerHTML = hint.innerHTML.replace('click a place', 'tap a place');
 
+  // the headline is sized against the place tags, whose width depends on the web fonts: it stays hidden until that size is final, so it never jumps (no layout shift)
+  if (heroCopy && !mobile) { heroCopy.classList.add('prefit'); let shown = false; const show = () => { if (shown) return; shown = true; fitCopy(); heroCopy.classList.remove('prefit'); };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(show)); setTimeout(show, 2000); }
   function frameValley(dt, y) {
     pV = mobile ? 0 : clamp((y - vTop) / vRange);
     if (focusId && pV > .04) unfocus();
@@ -774,7 +778,9 @@ void main() {
         img.src = URL.createObjectURL(new Blob([svgFor(dark)], { type: 'image/svg+xml' }));
       };
       let baked = false; const bakeLater = () => { baked = true; (window.requestIdleCallback || (f => setTimeout(f, 60)))(bake, { timeout: 1500 }); };
-      setTimeout(bakeLater, 4200); addEventListener('themechange', () => { if (baked) bake(); });
+      // baked when the map is about to scroll into view, not during page load (it is a long task)
+      const jSec = document.getElementById('journey'); if (jSec && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); bakeLater(); } }, { rootMargin: '60% 0px' }); io.observe(jSec); } else setTimeout(bakeLater, 4200);
+      addEventListener('themechange', () => { if (baked) bake(); });
     })();
     const layer = (id, html, z) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.id = id; el.setAttribute('class', 'maplayer'); el.setAttribute('viewBox', `0 0 ${MW} ${MH}`); el.setAttribute('aria-hidden', 'true'); if (z) el.style.zIndex = z; el.innerHTML = html; world3.insertBefore(el, meTip); return el; };
     layer('routeArt', rtH);

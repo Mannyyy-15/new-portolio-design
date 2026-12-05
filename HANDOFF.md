@@ -278,3 +278,19 @@
   - Narration currently uses the browser's speech voice. `say` holds pronunciation spellings and `t` holds the on-screen caption. If a device has no voice, each caption still stays up for its reading time.
   - **To switch to a recorded voice (ElevenLabs):** put the file at `v2/tour/tour.mp3`, set `TOUR_MP3 = '/v2/tour/tour.mp3'`, and give each `TOUR` step an `at` start time in seconds. Captions and camera then follow the audio.
   - Stops on Esc, Skip tour, the button, a wheel or touch scroll, or pagehide. Hidden below 860px, like the original.
+
+## Entry 29 — Lucy, Speed Pass, SEO Cleanup
+
+- **Lucy:** Manthan's motorbike, bought at 19 with his own money. New hero place (`data-id="lucy"`, PLACES.lucy, SPOT, phone SPOTS `[70, 69]`) and a tour stop before the outro. The model isn't named anywhere; confirm it with Manthan before adding it.
+- **Phone hero:** a gradient shade sits behind the headline (`.ph-hero::after`) so the copy reads over the painting.
+- **Speed (lab run: 4x CPU, slow 4G, mobile):**
+  - The WebGL plate skipped phones in name only: `initGL` added a resize listener but never returned, so phones decoded and uploaded the full landscape texture. It now returns.
+  - Phones get a 1px placeholder through `<picture>` instead of the 330 KB landscape plate, and each screen size preloads only its own painting. Rules on the plate now use `.ly .plate`, and `.ly > picture` is `display: contents`.
+  - The night plate swap (`content: url(...)`) is desktop-only. The hidden gramophone image is `loading="lazy"`, so it never downloads.
+  - The journey map bake now runs when `#journey` comes within 60% of the viewport, not during load.
+  - Result: phone blocking time went from about 3.0s to 1.5s, and phone image bytes from 1,082 KB to 499 KB.
+- **Layout shift (desktop 0.158 → 0.003):** pins painted at the corner before the first layout. They now stay hidden until `.stage.laid`. The headline waits for fonts (`.hero-copy.prefit`) before `fitCopy` sizes it.
+- **SEO:**
+  - Share-card alt text now describes the real image. The old alt described James's bay and clock tower.
+  - The OG and Twitter descriptions now mention the football and anime side, and the hero alt mentions Lucy.
+  - llms.txt: broken "?" characters fixed, Medkon dates corrected to Jun–Aug 2025, BTC dated Oct–Dec 2025, and an "Off the clock" section added.

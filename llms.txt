@@ -23,10 +23,10 @@
 - Client websites (40+ shipped at PsmCodes, 2024-2025)
 
 ## Experience
-- Thepiecraft Marketing ? Full-stack developer (Feb 2026?present): headless Shopify stores, PieCraft CRM, hospitality web/mobile apps, marketplace operations support.
-- Beyond The Click ? WordPress developer (2025): real-estate websites.
-- Medkon Creative Agency ? WordPress & Shopify intern (Jun?Dec 2025): themes, landing pages, WooCommerce catalogues/checkout.
-- PsmCodes ? Co-founder & front-end developer (May 2024?Dec 2025): 40+ client websites for beauty, hospitality and events businesses.
+- Thepiecraft Marketing: Full-stack developer (Feb 2026 to present): headless Shopify stores, PieCraft CRM, hospitality web/mobile apps, marketplace operations support.
+- Beyond The Click: WordPress developer (Oct to Dec 2025): real-estate websites.
+- Medkon Creative Agency: WordPress & Shopify intern (Jun to Aug 2025): themes, landing pages, WooCommerce catalogues/checkout.
+- PsmCodes: Co-founder & front-end developer (May 2024 to Dec 2025): 40+ client websites for beauty, hospitality and events businesses.
 
 ## Tech stack
 React, Next.js, TypeScript, Node.js, Express, Shopify Hydrogen, Shopify Storefront API, Shopify Liquid, WordPress, WooCommerce, Tailwind CSS, SCSS, Firebase, MongoDB, MySQL, Three.js, Git, Vercel, Figma.
@@ -37,3 +37,8 @@ React, Next.js, TypeScript, Node.js, Express, Shopify Hydrogen, Shopify Storefro
 - Avirena Jewels (headless Shopify Hydrogen store)
 - Mumbai Bazar (headless Shopify Hydrogen store)
 - DG Sports Club, Mom's Cloud Kitchen, YatriSync, Fragile Base, Thepiecraft Marketing, Chaat Lounge (chaatloungejogeshwari.com), The PieCraft Rugs, 3D Model Colorizer, and more.
+
+## Off the clock
+- Plays football (shirt number 4, a playmaker) on turfs around Virar and Mumbai.
+- Anime fan.
+- Bought his dream motorbike, Lucy, at 19 with his own money.
