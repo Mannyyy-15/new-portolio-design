@@ -328,6 +328,82 @@ void main() {
     if ((up && top) || (!up && end)) e.preventDefault(); }, { passive: false });
   sheet.addEventListener('click', e => { const ft = e.target.closest('[data-ft]'); if (ft) { const k = ft.dataset.ft; $$('[data-ft]', sheet).forEach(b => b.setAttribute('aria-selected', b === ft)); $$('[data-fp]', sheet).forEach(u => u.hidden = u.dataset.fp !== k); return; } const w = e.target.closest('[data-walk]'); if (w) { unfocus(); walkTo(+w.dataset.walk); return; } const g = e.target.closest('[data-sg]'); if (g && focusId) { const P = PLACES[focusId]; openLB(P.j, +g.dataset.sg, P.photos && { c: P.c, when: P.tag, place: 'off the clock', title: 'That’s me', photos: P.photos }); return; } const c = e.target.closest('[data-case]'); if (c) openCaseAt(c.dataset.case, c); });
   addEventListener('keydown', e => { if (e.key === 'Escape') unfocus(); });
+
+  /* ---------- guided tour ----------
+     Narrated by the browser's own voice for now. To switch to a recorded voice (ElevenLabs):
+     drop the file at /v2/tour/tour.mp3, set TOUR_MP3 to that path and give each step its start time
+     in seconds (at). Captions and camera then follow the recording instead of the browser voice. */
+  const TOUR_MP3 = null;
+  const TOUR = [
+    { id: null, k: 'Kick-off', t: 'Welcome to the home ground of Manthan Sawant. Full-stack developer, number four on the turf, and one episode away from sleep. Let’s go!' },
+    { id: 'nsut', k: 'KVMIT · 2026', t: 'This is where the training arc began. Kala Vidya Mandir Institute of Technology. Computer Engineering diploma, class of 2026.', say: 'This is where the training arc began. Kaala Vidya Mundir Institute of Technology. Computer Engineering diploma, class of 2026.' },
+    { id: 'mmt', k: 'PsmCodes · 2024–25', t: 'Then, his first real season. PsmCodes. Forty-plus client websites, shipped. The kid was cooking!', say: 'Then, his first real season. P S M Codes. Forty-plus client websites, shipped. The kid was cooking!' },
+    { id: 'oyo', k: 'Thepiecraft · Now', t: 'Now he plays for Thepiecraft. Stores, systems and the code behind the campaigns. Still in form!', say: 'Now he plays for The Pie Craft. Stores, systems, and the code behind the campaigns. Still in form!' },
+    { id: 'eazydiner', k: 'PieCraft CRM · Shipped', t: 'Look at this! PieCraft CRM. Dispatch, stock and every team in one system. What a finish!', say: 'Look at this! Pie Craft C R M. Dispatch, stock, and every team in one system. What a finish!' },
+    { id: 'me', k: 'Full time', t: 'And there he is. Football by evening, anime after dark, code in between. Tap any place to explore, and if you’ve got a project, he’s ready for kick-off.' },
+  ];
+  const npBtn = $('#np'), tcap = $('#tcap'), tcapT = $('#tcapT'), tcapK = $('#tcapK'), tcapP = $('#tcapP');
+  let touring = 0, tourAudio = null, tourWait = 0;
+  const synth = 'speechSynthesis' in window ? speechSynthesis : null;
+  const pickVoice = () => { const v = synth ? synth.getVoices().filter(x => /^en/i.test(x.lang)) : [];
+    return v.find(x => /Google UK English Male|Ravi|Guy|Ryan|Daniel/i.test(x.name)) || v.find(x => /en-(IN|GB)/i.test(x.lang)) || v[0] || null; };
+  if (synth) { synth.getVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', () => {}); }
+  const sleep = ms => new Promise(r => { tourWait = setTimeout(r, ms); });
+  // speak one line; resolves when it ends. Chrome sometimes never fires onend, so a word-count timer backs it up
+  const speak = (text, run) => new Promise(done => {
+    const est = 1200 + text.split(/\s+/).length * 360; let fin = false; const t0 = Date.now(); const end = () => { if (fin) return; fin = true; clearTimeout(safety); const left = est * .8 - (Date.now() - t0); left > 0 && run === touring ? setTimeout(done, left) : done(); };   // no voice on this device? the caption still stays up long enough to read
+    const safety = setTimeout(end, est * 1.6);
+    if (!synth) { setTimeout(end, est); return; }
+    const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = 1.04; u.pitch = 1; u.onend = u.onerror = end;
+    synth.cancel(); synth.speak(u);
+    if (run !== touring) end();
+  });
+  function showStep(s, n) {
+    tcapK.textContent = s.k; tcapT.textContent = s.t; tcap.classList.remove('swap'); void tcap.offsetWidth; tcap.classList.add('swap');
+    tcapP.style.width = ((n + 1) / TOUR.length * 100) + '%';
+    $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === s.id));
+    if (s.id && SPOT[s.id]) { tour.cam = focusCam(s.id); tour.spot = SPOT[s.id]; tour.lit = true; tour.rate = reduce ? 99 : 1.5; }
+    else { tour.cam = null; tour.lit = false; tour.spot = null; }
+  }
+  function endTour() {
+    if (!touring) return; touring = 0; clearTimeout(tourWait);
+    if (synth) synth.cancel(); if (tourAudio) { tourAudio.pause(); tourAudio = null; }
+    tour.cam = null; tour.lit = false; tour.spot = null;
+    $$('.pin', scene).forEach(b => b.classList.remove('on'));
+    heroCopy.style.opacity = ''; hint.style.opacity = ''; chips.style.opacity = '';
+    tcap.classList.remove('on'); setTimeout(() => { if (!touring) tcap.hidden = true; }, 500);
+    document.documentElement.classList.remove('touring'); npBtn.classList.remove('on'); npBtn.querySelector('.np-t').textContent = 'Take a tour';
+    removeEventListener('wheel', endTour); removeEventListener('touchmove', endTour);
+  }
+  async function startTour() {
+    if (touring) return endTour();
+    unfocus(); if (pV > .02 || scrollY > vTop + 4) { goTo(vTop); await new Promise(r => setTimeout(r, 700)); }
+    const run = touring = Date.now();
+    document.documentElement.classList.add('touring'); npBtn.classList.add('on'); npBtn.querySelector('.np-t').textContent = 'Stop tour';
+    heroCopy.style.opacity = 0; hint.style.opacity = 0; chips.style.opacity = 0;
+    tcap.hidden = false; requestAnimationFrame(() => tcap.classList.add('on'));
+    setTimeout(() => { if (touring === run) { addEventListener('wheel', endTour, { passive: true }); addEventListener('touchmove', endTour, { passive: true }); } }, 900);
+    if (TOUR_MP3) {   // recorded voice: steps follow the audio clock
+      tourAudio = new Audio(TOUR_MP3); let n = -1;
+      tourAudio.addEventListener('timeupdate', () => { if (touring !== run) return; const t = tourAudio.currentTime; let k = 0; TOUR.forEach((s, i) => { if (t >= (s.at || 0)) k = i; }); if (k !== n) showStep(TOUR[n = k], k); });
+      tourAudio.addEventListener('ended', () => setTimeout(() => touring === run && endTour(), 1200));
+      showStep(TOUR[n = 0], 0); tourAudio.play().catch(endTour); return;
+    }
+    for (let i = 0; i < TOUR.length; i++) {
+      if (touring !== run) return;
+      showStep(TOUR[i], i); await sleep(i ? 900 : 300);   // let the camera land before she talks
+      if (touring !== run) return;
+      await speak(TOUR[i].say || TOUR[i].t, run);
+      if (touring !== run) return;
+      await sleep(500);
+    }
+    await sleep(1200); if (touring === run) endTour();
+  }
+  npBtn.addEventListener('click', startTour);
+  $('#tcapX').addEventListener('click', endTour);
+  addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
+  addEventListener('pagehide', endTour);
   stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / vw * 2 - 1; ptr.y = e.clientY / vh * 2 - 1; } });
   stage.addEventListener('click', e => { if (focusId && !e.target.closest('.hot, .pin, .sheet, .places')) unfocus(); });
   // phones: the portrait painting gets its own place pins, pinned to the buildings in it

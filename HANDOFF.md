@@ -268,3 +268,13 @@
 - **Ops notes:**
   - `session-*.md` transcripts must not be committed: `outputDirectory` is `.`, so anything in the repo root is served publicly. Added to `.gitignore`.
   - Unverified claims to confirm with Manthan: "373+ commits / 103+ deploys" (from the old portfolio, not the resume) and the LinkedIn URL in JSON-LD/`llms.txt` (taken from the GitHub profile README).
+
+## Entry 28 — New Hero, Copy Voice Pass, Guided Tour Rebuilt
+
+- **Hero art (0bc9aec):** Manthan's own day/night landscape and portrait images, with pins for KVMIT, PsmCodes, Thepiecraft, the PieCraft CRM desk and "Me".
+- **Copy (588316d):** footballer + anime fan + developer voice. Hero: "I code like it's stoppage time." The `.rq` stroke is now an underline (`top: 86%`), not a strikethrough. The "373+ commits / 103+ deploys" sticky was replaced, so that claim is no longer on the page.
+- **Guided tour:** the original tour used recorded MP3 narration that the site download never captured, and its button and code had been removed. Rebuilt as a desktop-only tour (`#np` button, `#tcap` captions, `TOUR` array in `js/app.js` after the hero's Escape handler).
+  - Five stops plus an intro. It drives the existing `tour.cam`, `tour.spot` and `tour.lit` hooks, so the camera and spotlight work as before.
+  - Narration currently uses the browser's speech voice. `say` holds pronunciation spellings and `t` holds the on-screen caption. If a device has no voice, each caption still stays up for its reading time.
+  - **To switch to a recorded voice (ElevenLabs):** put the file at `v2/tour/tour.mp3`, set `TOUR_MP3 = '/v2/tour/tour.mp3'`, and give each `TOUR` step an `at` start time in seconds. Captions and camera then follow the audio.
+  - Stops on Esc, Skip tour, the button, a wheel or touch scroll, or pagehide. Hidden below 860px, like the original.
