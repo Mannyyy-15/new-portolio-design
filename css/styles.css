@@ -2497,6 +2497,8 @@ html:root .cs .cs-bar button.cs-close { width: 48px; height: 48px; padding: 0 !i
   .stage .cam { display: none !important; }
   .stage::before { display: none !important; }
   :root[data-theme="dark"] .ph-hero { background-image: url("/v2/h/phone-night.webp"); }
+  .ph-hero::after { content: ""; position: absolute; inset: 0 0 auto; height: 58%; background: linear-gradient(180deg, rgba(12, 22, 44, .62) 0%, rgba(12, 22, 44, .38) 55%, transparent 100%); }
+  .stage .hero-copy .sub { font-size: 16px; line-height: 1.45; text-shadow: 0 1px 10px rgba(8, 16, 34, .55); max-width: 30ch; }
 }
 
 /* case-study footer: on phones the socials are just their logos; laptops keep the labelled pills */
