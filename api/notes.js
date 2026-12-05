@@ -1,18 +1,15 @@
-// Notes store. Persists with Vercel Blob (BLOB_READ_WRITE_TOKEN) or KV/Upstash REST
-// (KV_REST_API_URL+KV_REST_API_TOKEN or UPSTASH_REDIS_REST_URL+UPSTASH_REDIS_REST_TOKEN).
-// On Vercel with no persistent store configured, POST returns 503 so the UI can warn.
+// Notes store. Uses Vercel Blob (@vercel/blob, works with private stores when
+// BLOB_READ_WRITE_TOKEN is connected). Falls back to KV/Upstash REST if configured.
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN || '';
-const BLOB_API = 'https://blob.vercel-storage.com';
 const BLOB_PATH = 'notes.json';
-// legacy public-URL fallback (older public stores)
-const STORE = BLOB_TOKEN.split('_')[3];
-const BLOB_PUBLIC = BLOB_TOKEN && STORE ? `https://${STORE}.public.blob.vercel-storage.com/${BLOB_PATH}` : '';
-
 const KV_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const KEY = 'manthan:notes';
 const mem = { notes: [] };
 const persistent = !!(BLOB_TOKEN || (KV_URL && KV_TOKEN));
+
+let blob;
+const getBlob = () => { if (!blob) blob = require('@vercel/blob'); return blob; };
 
 const kv = async (cmd) => {
   const r = await fetch(KV_URL, {
@@ -24,44 +21,22 @@ const kv = async (cmd) => {
   return r.json();
 };
 
-const blobList = async () => {
-  const r = await fetch(`${BLOB_API}?prefix=${encodeURIComponent(BLOB_PATH)}&limit=10`, {
-    headers: { authorization: `Bearer ${BLOB_TOKEN}`, 'x-api-version': '7' }
-  });
-  if (!r.ok) throw new Error('blob list ' + r.status);
-  return r.json();
-};
-
 const readNotes = async () => {
   if (BLOB_TOKEN) {
-    try {
-      const listed = await blobList();
-      const hit = (listed.blobs || []).find(b => b.pathname === BLOB_PATH) || (listed.blobs || [])[0];
-      if (hit) {
-        const r = await fetch(hit.downloadUrl || hit.url, {
-          headers: { authorization: `Bearer ${BLOB_TOKEN}` },
-          cache: 'no-store'
-        });
-        if (r.ok) {
-          const d = await r.json();
-          return Array.isArray(d.notes) ? d.notes : [];
-        }
-      }
-      // fallback: try legacy public URL (public stores)
-      if (BLOB_PUBLIC) {
-        const r = await fetch(BLOB_PUBLIC + '?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) { const d = await r.json(); return Array.isArray(d.notes) ? d.notes : []; }
-      }
-      return mem.notes;
-    } catch (_) { return mem.notes; }
+    const { list } = getBlob();
+    const listed = await list({ prefix: BLOB_PATH, limit: 10, token: BLOB_TOKEN });
+    const hit = (listed.blobs || []).find(b => b.pathname === BLOB_PATH) || (listed.blobs || [])[0];
+    if (!hit) return [];
+    const r = await fetch(hit.downloadUrl || hit.url, { headers: { authorization: `Bearer ${BLOB_TOKEN}` }, cache: 'no-store' });
+    if (!r.ok) throw new Error('blob read ' + r.status);
+    const d = await r.json();
+    return Array.isArray(d.notes) ? d.notes : [];
   }
   if (KV_URL && KV_TOKEN) {
-    try {
-      const d = await kv(['GET', KEY]);
-      const v = d && d.result;
-      const notes = typeof v === 'string' ? JSON.parse(v) : v;
-      return Array.isArray(notes) ? notes : [];
-    } catch (_) { return mem.notes; }
+    const d = await kv(['GET', KEY]);
+    const v = d && d.result;
+    const notes = typeof v === 'string' ? JSON.parse(v) : v;
+    return Array.isArray(notes) ? notes : [];
   }
   return mem.notes;
 };
@@ -69,35 +44,16 @@ const readNotes = async () => {
 // shortcut: last write wins if two notes arrive at once; fine for a low-traffic wall
 const writeNotes = async (notes) => {
   if (BLOB_TOKEN) {
-    const r = await fetch(`${BLOB_API}/${BLOB_PATH}`, {
-      method: 'PUT',
-      headers: {
-        authorization: `Bearer ${BLOB_TOKEN}`,
-        'x-api-version': '7',
-        'x-content-type': 'application/json',
-        'x-add-random-suffix': '0',
-        'x-allow-overwrite': '1',
-        'x-cache-control-max-age': '0'
-      },
-      body: JSON.stringify({ notes })
+    const { put } = getBlob();
+    await put(BLOB_PATH, JSON.stringify({ notes }), {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+      cacheControlMaxAge: 0,
+      token: BLOB_TOKEN
     });
-    if (r.ok) return true;
-    // fallback: legacy public-store PUT
-    if (BLOB_PUBLIC) {
-      const r2 = await fetch(BLOB_PUBLIC, {
-        method: 'PUT',
-        headers: {
-          authorization: `Bearer ${BLOB_TOKEN}`,
-          'x-content-type': 'application/json',
-          'x-add-random-suffix': '0',
-          'x-allow-overwrite': '1',
-          'x-cache-control-max-age': '0'
-        },
-        body: JSON.stringify({ notes })
-      });
-      return r2.ok;
-    }
-    return false;
+    return true;
   }
   if (KV_URL && KV_TOKEN) {
     await kv(['SET', KEY, JSON.stringify(notes)]);
@@ -114,6 +70,10 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method === 'GET') {
+    try { return res.status(200).json({ notes: await readNotes() }); }
+    catch (e) { return res.status(500).json({ error: 'read_failed', detail: String(e && e.message || e) }); }
+  }
   if (req.method === 'POST') {
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
@@ -133,12 +93,12 @@ module.exports = async (req, res) => {
         ...(body.brand && typeof body.brand === 'object' && { brand: { s: clean(body.brand.s, 60), h: clean(body.brand.h, 6), t: clean(body.brand.t, 60) } })
       };
       const item = { id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...pub };
-      const ok = await writeNotes([item, ...(await readNotes())].slice(0, 200));
-      if (!ok) return res.status(500).json({ error: 'storage' });
+      const notes = [item, ...(await readNotes())].slice(0, 200);
+      await writeNotes(notes);
       return res.status(200).json({ ok: true, note: item, stored: persistent ? 'persistent' : 'memory' });
     } catch (e) {
-      return res.status(400).json({ error: 'invalid' });
+      return res.status(500).json({ error: 'save_failed', detail: String(e && e.message || e) });
     }
   }
-  return res.status(200).json({ notes: await readNotes() });
+  return res.status(405).json({ error: 'method' });
 };

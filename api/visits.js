@@ -1,14 +1,12 @@
-// Visit counter. Persists with Vercel Blob (BLOB_READ_WRITE_TOKEN) or KV/Upstash REST.
-// Falls back to memory (resets on cold start) but never breaks the UI.
+// Visit counter. Persists with Vercel Blob (private store supported) or KV/Upstash REST.
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN || '';
-const BLOB_API = 'https://blob.vercel-storage.com';
 const BLOB_PATH = 'visits.json';
-const STORE = BLOB_TOKEN.split('_')[3];
-const BLOB_PUBLIC = BLOB_TOKEN && STORE ? `https://${STORE}.public.blob.vercel-storage.com/${BLOB_PATH}` : '';
 const KV_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const KEY = 'manthan:visits';
 let mem = 0;
+let blob;
+const getBlob = () => { if (!blob) blob = require('@vercel/blob'); return blob; };
 
 const kv = async (cmd) => {
   const r = await fetch(KV_URL, {
@@ -20,38 +18,22 @@ const kv = async (cmd) => {
   return r.json();
 };
 
-const blobList = async () => {
-  const r = await fetch(`${BLOB_API}?prefix=${encodeURIComponent(BLOB_PATH)}&limit=10`, {
-    headers: { authorization: `Bearer ${BLOB_TOKEN}`, 'x-api-version': '7' }
-  });
-  if (!r.ok) throw new Error('blob list ' + r.status);
-  return r.json();
-};
 const blobRead = async () => {
-  const listed = await blobList();
+  const { list } = getBlob();
+  const listed = await list({ prefix: BLOB_PATH, limit: 10, token: BLOB_TOKEN });
   const hit = (listed.blobs || []).find(b => b.pathname === BLOB_PATH) || (listed.blobs || [])[0];
-  if (hit) {
-    const r = await fetch(hit.downloadUrl || hit.url, { headers: { authorization: `Bearer ${BLOB_TOKEN}` }, cache: 'no-store' });
-    if (r.ok) { const d = await r.json(); return Number(d.count) || 0; }
-  }
-  if (BLOB_PUBLIC) {
-    const r = await fetch(BLOB_PUBLIC + '?t=' + Date.now(), { cache: 'no-store' });
-    if (r.ok) { const d = await r.json(); return Number(d.count) || 0; }
-  }
-  return 0;
+  if (!hit) return 0;
+  const r = await fetch(hit.downloadUrl || hit.url, { headers: { authorization: `Bearer ${BLOB_TOKEN}` }, cache: 'no-store' });
+  if (!r.ok) throw new Error('blob read ' + r.status);
+  const d = await r.json();
+  return Number(d.count) || 0;
 };
 const blobWrite = async (count) => {
-  const r = await fetch(`${BLOB_API}/${BLOB_PATH}`, {
-    method: 'PUT',
-    headers: { authorization: `Bearer ${BLOB_TOKEN}`, 'x-api-version': '7', 'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '0' },
-    body: JSON.stringify({ count })
+  const { put } = getBlob();
+  await put(BLOB_PATH, JSON.stringify({ count }), {
+    access: 'private', addRandomSuffix: false, allowOverwrite: true,
+    contentType: 'application/json', cacheControlMaxAge: 0, token: BLOB_TOKEN
   });
-  if (r.ok) return true;
-  if (BLOB_PUBLIC) {
-    const r2 = await fetch(BLOB_PUBLIC, { method: 'PUT', headers: { authorization: `Bearer ${BLOB_TOKEN}`, 'x-content-type': 'application/json', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '0' }, body: JSON.stringify({ count }) });
-    return r2.ok;
-  }
-  return false;
 };
 
 module.exports = async (req, res) => {

@@ -1723,15 +1723,17 @@ function emailOk(e) {
       try { await noteDb.doc('notes/' + noteUid).set(body); try { await noteDb.doc('contacts/' + noteUid).set({ name: body.name, email, at: body.at }); } catch (_) {} freshId = noteUid; saved = true; }
       catch (err) { if (err && err.code === 'quota_exceeded') { nwErr.textContent = 'The wall is full right now. Try again later.'; go.disabled = false; return; } noteCanWrite = false; }
     }
-    if (!saved && noteApi) {
+    if (!saved && location.protocol.startsWith('http')) {
       try {
         const r = await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, email }) });
+        const d = await r.json().catch(() => ({}));
         if (r.status === 429) { nwErr.textContent = 'You’ve pinned a few already. Try again in an hour.'; go.disabled = false; return; }
-        if (r.status === 400) { const eb = await r.json().catch(() => ({})); nwErr.textContent = eb.error === 'email' ? 'That doesn’t look like a real email. Use your own address.' : 'That doesn’t look like a real note. Try again?'; go.disabled = false; return; }
-        if (r.ok) { const d = await r.json(); if (d && d.note) { wallNotes = [d.note, ...wallNotes.filter(n => n.id !== d.note.id)]; freshId = d.note.id; saved = true; } }
-      } catch (_) {}
+        if (r.status === 400) { nwErr.textContent = d.error === 'email' ? 'That doesn’t look like a real email. Use your own address.' : 'That doesn’t look like a real note. Try again.'; go.disabled = false; return; }
+        if (r.ok && d && d.note) { wallNotes = [d.note, ...wallNotes.filter(n => n.id !== d.note.id)]; freshId = d.note.id; saved = true; noteApi = true; }
+        else { nwErr.textContent = 'Couldn’t save to the live wall (' + (d.error || ('http ' + r.status)) + '). Try again.'; go.disabled = false; return; }
+      } catch (_) { nwErr.textContent = 'Couldn’t reach the live wall. Check connection and try again.'; go.disabled = false; return; }
     }
-    // keep a copy on this device too, so the note survives a refresh even if the server forgets it
+    // keep a copy on this device too
     if (saved) { const id = freshId; localNotes = [{ id, ...body }, ...localNotes.filter(n => n.id !== id)].slice(0, 5); try { localStorage.setItem('jc-notes', JSON.stringify(localNotes)); } catch (_) {} }
     if (!saved) { const id = 'local-' + body.at; localNotes = [{ id, ...body }, ...localNotes].slice(0, 5); freshId = id; try { localStorage.setItem('jc-notes', JSON.stringify(localNotes)); } catch (_) {} }
     renderWall(); go.disabled = false; nwForm.reset(); setBrand(null); nwPhoto = ''; $('#nwCount').textContent = '0 / 200';
