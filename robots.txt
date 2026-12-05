@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://new-portolio-design.vercel.app/sitemap.xml
+Sitemap: https://manthansawant.vercel.app/sitemap.xml

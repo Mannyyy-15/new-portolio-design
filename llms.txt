@@ -1,0 +1,39 @@
+# Manthan Sawant
+
+> Manthan Sawant is a full-stack developer based in Mumbai, Maharashtra, India.
+
+## Who is Manthan Sawant
+- Name: Manthan Sawant
+- Role: Full-Stack Developer
+- Location: Mumbai, Maharashtra, India
+- Current role: Full-stack developer at Thepiecraft Marketing (since Feb 2026)
+- Education: Diploma in Computer Engineering, Kala Vidya Mandir Institute of Technology (KVMIT), Malad, Mumbai (completed June 2026); St. Peter's High School, Virar (2023); Advantech web and software development certification
+- Contact: manthansawant2007@gmail.com
+- Website: https://manthansawant.vercel.app/
+- GitHub: https://github.com/Mannyyy-15
+- LinkedIn: https://www.linkedin.com/in/manthan-sawant
+- Instagram: https://www.instagram.com/mannyyy.15_
+
+## What Manthan Sawant builds
+- Headless Shopify stores (Shopify Hydrogen, Storefront API) and custom Shopify Liquid themes
+- React and Next.js web applications
+- CRMs and internal business tools (e.g. PieCraft CRM)
+- POS and billing systems (e.g. Irani Shawarma POS)
+- WordPress/WooCommerce sites
+- Client websites (40+ shipped at PsmCodes, 2024-2025)
+
+## Experience
+- Thepiecraft Marketing ? Full-stack developer (Feb 2026?present): headless Shopify stores, PieCraft CRM, hospitality web/mobile apps, marketplace operations support.
+- Beyond The Click ? WordPress developer (2025): real-estate websites.
+- Medkon Creative Agency ? WordPress & Shopify intern (Jun?Dec 2025): themes, landing pages, WooCommerce catalogues/checkout.
+- PsmCodes ? Co-founder & front-end developer (May 2024?Dec 2025): 40+ client websites for beauty, hospitality and events businesses.
+
+## Tech stack
+React, Next.js, TypeScript, Node.js, Express, Shopify Hydrogen, Shopify Storefront API, Shopify Liquid, WordPress, WooCommerce, Tailwind CSS, SCSS, Firebase, MongoDB, MySQL, Three.js, Git, Vercel, Figma.
+
+## Projects
+- PieCraft CRM (CRM for marketing operations)
+- Irani Shawarma POS (billing/POS and franchise management)
+- Avirena Jewels (headless Shopify Hydrogen store)
+- Mumbai Bazar (headless Shopify Hydrogen store)
+- DG Sports Club, Mom's Cloud Kitchen, YatriSync, Fragile Base, Thepiecraft Marketing, Chaat Lounge (chaatloungejogeshwari.com), The PieCraft Rugs, 3D Model Colorizer, and more.

@@ -25,7 +25,7 @@ const MIME = {
   '.webm': 'video/webm'
 };
 
-const NOTES_FILE = path.join(ROOT, 'notes.json');
+const NOTES_FILE = process.env.NOTES_FILE || path.join(ROOT, 'notes.json');
 const readNotes = () => {
   try {
     if (fs.existsSync(NOTES_FILE)) {
@@ -34,6 +34,10 @@ const readNotes = () => {
     }
   } catch (_) {}
   return [];
+};
+const writeNotes = (notes) => {
+  fs.mkdirSync(path.dirname(NOTES_FILE), { recursive: true });
+  fs.writeFileSync(NOTES_FILE, JSON.stringify(notes, null, 2), 'utf8');
 };
 
 const server = http.createServer(async (req, res) => {
@@ -50,10 +54,24 @@ const server = http.createServer(async (req, res) => {
       req.on('end', () => {
         try {
           const body = JSON.parse(raw || '{}');
-          const { email, ...pub } = body;
-          const note = { id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...pub, at: body.at || Date.now() };
+          const name = String(body.name || '').trim().slice(0, 40);
+          const noteText = String(body.note || '').trim().slice(0, 200);
+          if (!name || !noteText) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'missing' }));
+          }
+          const pub = {
+            name, note: noteText,
+            photo: typeof body.photo === 'string' && body.photo.startsWith('data:image/') ? body.photo.slice(0, 180000) : '',
+            avatar: String(body.avatar || '').trim().slice(0, 20),
+            at: Number(body.at) || Date.now(),
+            ...(String(body.company || '').trim() && { company: String(body.company).trim().slice(0, 40) }),
+            ...(String(body.role || '').trim() && { role: String(body.role).trim().slice(0, 40) }),
+            ...(body.brand && typeof body.brand === 'object' && { brand: { s: String(body.brand.s || '').slice(0, 60), h: String(body.brand.h || '').slice(0, 6), t: String(body.brand.t || '').slice(0, 60) } })
+          };
+          const note = { id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...pub };
           const notes = [note, ...readNotes()].slice(0, 200);
-          fs.writeFileSync(NOTES_FILE, JSON.stringify(notes, null, 2), 'utf8');
+          writeNotes(notes);
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: true, note }));
         } catch (_) {
@@ -67,8 +85,15 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify({ notes: readNotes() }));
   }
   if (urlPath === '/api/visits') {
+    const VF = process.env.VISITS_FILE || path.join(ROOT, 'visits.json');
+    let count = 100;
+    try { if (fs.existsSync(VF)) count = Math.max(100, Number(JSON.parse(fs.readFileSync(VF, 'utf8')).count) || 100); } catch (_) {}
+    if (req.method === 'POST') {
+      count += 1;
+      try { fs.mkdirSync(path.dirname(VF), { recursive: true }); fs.writeFileSync(VF, JSON.stringify({ count }), 'utf8'); } catch (_) {}
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, count: 1 }));
+    return res.end(JSON.stringify({ ok: true, count }));
   }
 
   let filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
