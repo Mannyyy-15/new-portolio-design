@@ -223,7 +223,7 @@
 - **Known limit:** without `BLOB_READ_WRITE_TOKEN`, notes are durable only in the browser that wrote them (same device). Set the token for a wall shared across devices.
 
 
-## Entry 25 ? Continued Session + SEO/AEO/EEAT Hardening + Domain Update
+## Entry 25 — Continued Session + SEO/AEO/EEAT Hardening + Domain Update
 - **Date:** 2026-12-05
 - **Status:** Complete, verified, pushed to GitHub (main).
 - **Context:** Continued from `session-0b88dd01-5139-4e00-bbf1-104e86f2482b.md` (previous session hit 5-hour limit mid content/SEO pass).
@@ -237,7 +237,7 @@
   - Updated Chaat Lounge card/link to `https://chaatloungejogeshwari.com/` (`js/app.js`, `llms.txt`).
 - **Verification:** `node --check js/app.js` passed; JSON-LD parsed OK; image/asset reference check found no missing assets.
 
-## Entry 26 ? Notes/Visits Persistence Fixed (Vercel Private Blob) + UI/Modal Fixes
+## Entry 26 — Notes/Visits Persistence Fixed (Vercel Private Blob) + UI/Modal Fixes
 - **Date:** 2026-12-05
 - **Status:** Fixed, pushed to GitHub (main). Vercel redeployed by user; live endpoint check returned `200 {"notes":[]}`.
 - **Root Cause:** Notes only appeared on the submitting device because the live save failed and the UI silently fell back to `localStorage`. `/api/notes` was not durably persisting on Vercel (ephemeral serverless memory; private Blob store not handled by the old code).
@@ -251,3 +251,20 @@
 - **Verification:** `node --check` passed for `js/app.js`, `api/notes.js`, `api/visits.js`, `scripts/dev-server.js`. Live `GET https://manthansawant.vercel.app/api/notes` returned `200 {"notes":[]}`.
 - **Important:** Any note submitted before this fix that appeared only on one phone was localStorage-only and was never stored on the server; it must be re-submitted after the fixed deploy.
 - **Follow-up (ops):** In Vercel, ensure `manthan-notes` Blob store is connected to project `manthansawant` (Production) so `BLOB_READ_WRITE_TOKEN` is present; redeploy after env changes. For Google indexing, verify domain in Search Console and submit `/sitemap.xml`.
+
+## Entry 27 — Audit Record (work that went into Entry 24's commit) + Handoff Cleanup
+- **Date:** 2026-12-05
+- **Status:** Recorded. The audit changes below were committed as part of `4d893c3`; Entry 24 does not list them.
+- **Audit changes:**
+  - Removed dead code inherited from the source site: four unreachable case-study renderers (EazyDiner, MakeMyTrip Requests, Swipr.AI, Traum) with their data, the narrated tour, the "Featured on Wall of Portfolios" pop-up and the unreachable booking modal (~320 KB of JS).
+  - Purged CSS rules whose classes no longer appear in `index.html` / `js/app.js` (`css/styles.css` 692 KB → ~297 KB).
+  - Converted the hero and project JPGs to WebP (~6.3 MB → ~0.7 MB); added `images/og-card.jpg` (1200×630).
+  - Replaced the source site's memoji favicon / web-clip with icons cut from `mannyyy_04_jersey.webp` (`favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`); deleted ~60 unreferenced source-site photos and logos.
+  - Journey map: third-party company logo signs removed; city labels changed from New Delhi/Gurgaon. Fixed the journey "View case study" button that rendered as a broken relative link.
+  - Mislabelled "LinkedIn" buttons that pointed to GitHub relabelled; visitor counter hidden below 100 so cold-start resets don't show tiny counts.
+  - Added canonical, OG/Twitter tags, Person/ProfilePage JSON-LD, `robots.txt`, `sitemap.xml`, manifest icons, cache/security headers and `noindex` on `/work/*` in `vercel.json`.
+- **Regression caused by this audit (fixed in Entry 24):** the dead-code cut that removed the Wall of Portfolios block also removed the notes form controller next to it (open/submit/read). Entry 24 restored it. Lesson: when deleting a block by line range, grep the range for live element ids (`#nwOpen`, `#nwForm`, `/api/notes`) first.
+- **Handoff cleanup:** Entries 6 and 7 appear twice above (duplicate paste, same content). Entry 25/26 headings had a corrupted dash, fixed.
+- **Ops notes:**
+  - `session-*.md` transcripts must not be committed: `outputDirectory` is `.`, so anything in the repo root is served publicly. Added to `.gitignore`.
+  - Unverified claims to confirm with Manthan: "373+ commits / 103+ deploys" (from the old portfolio, not the resume) and the LinkedIn URL in JSON-LD/`llms.txt` (taken from the GitHub profile README).
