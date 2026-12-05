@@ -272,7 +272,7 @@
 ## Entry 28 — New Hero, Copy Voice Pass, Guided Tour Rebuilt
 
 - **Hero art (0bc9aec):** Manthan's own day/night landscape and portrait images, with pins for KVMIT, PsmCodes, Thepiecraft, the PieCraft CRM desk and "Me".
-- **Copy (588316d):** footballer + anime fan + developer voice. Hero: "I code like it's stoppage time." The `.rq` stroke is now an underline (`top: 86%`), not a strikethrough. The "373+ commits / 103+ deploys" sticky was replaced, so that claim is no longer on the page.
+- **Copy (588316d):** footballer + anime fan + developer voice. Hero: "I code like it's stoppage time." The `.rq` stroke is now an underline (`top: 86%`), not a strikethrough. The "373+ commits / 103+ deploys" sticky note was replaced. The same numbers are still shown in the flagship section's stats row (`.ll-stats`); confirm them with Manthan.
 - **Guided tour:** the original tour used recorded MP3 narration that the site download never captured, and its button and code had been removed. Rebuilt as a desktop-only tour (`#np` button, `#tcap` captions, `TOUR` array in `js/app.js` after the hero's Escape handler).
   - Five stops plus an intro. It drives the existing `tour.cam`, `tour.spot` and `tour.lit` hooks, so the camera and spotlight work as before.
   - Narration currently uses the browser's speech voice. `say` holds pronunciation spellings and `t` holds the on-screen caption. If a device has no voice, each caption still stays up for its reading time.
@@ -294,3 +294,10 @@
   - Share-card alt text now describes the real image. The old alt described James's bay and clock tower.
   - The OG and Twitter descriptions now mention the football and anime side, and the hero alt mentions Lucy.
   - llms.txt: broken "?" characters fixed, Medkon dates corrected to Jun–Aug 2025, BTC dated Oct–Dec 2025, and an "Off the clock" section added.
+
+## Entry 30 — Whole-Site Guided Tour
+
+- "Take a tour" now walks the whole site, modelled on jameschugh.com's tour, with Manthan's content: centred kick-off cards while the camera comes down out of the sky, each hero place, the story, four journey stops (`walkTo`), the work box, client sites, the PieCraft CRM flagship (text, then roles), stack, process, off the clock (jersey photo), the notes wall and the contact sign-off. 26 lines, about 3.5 minutes, desktop only.
+- Script: the `TOUR` array in `js/app.js`. Each step has `t` (caption) and optional `say` (pronunciation), plus one of `go` (camera), `place` (hero spot), `walk` (journey stop) or `y` (scroll target), and an optional `spot` (CSS selector to spotlight).
+- Scroll scenes fold their tracks after playing, which moves later sections. Each step re-measures its target after landing and corrects, and captions change only once the camera has arrived.
+- Recorded voice later: export one MP3 per line as `/v2/tour/01.mp3` … `26.mp3` in `TOUR` order, then set `TOUR_MP3_DIR = '/v2/tour/'`.

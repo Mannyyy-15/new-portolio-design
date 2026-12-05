@@ -2820,3 +2820,14 @@ html.touring #heroCopy, html.touring #hint, html.touring .places, html.touring .
 /* desktop headline waits for its final size (see fitCopy) */
 @media (min-width: 860px) { .hero-copy.prefit { visibility: hidden; } }
 .stage:not(.laid) .cam .pin { visibility: hidden; }
+
+/* whole-site tour: centred kick-off cards, a dim for them, and a spotlight that follows what is being talked about */
+.tdim { position: fixed; inset: 0; z-index: 74; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease); background: radial-gradient(70% 60% at 50% 50%, rgba(10, 16, 32, .25), rgba(10, 16, 32, .62)); }
+.tdim.on { opacity: 1; }
+.tcap.mid { bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(760px, calc(100vw - 64px)); padding: 30px 36px 22px; text-align: center; background: rgba(14, 18, 34, .55); }
+.tcap.mid.on { transform: translate(-50%, -50%); }
+.tcap.mid p { font: 800 clamp(26px, 3vw, 40px)/1.15 var(--sans); letter-spacing: -.02em; }
+.tcap.mid .tcap-x { top: 12px; right: 12px; }
+.tspot { position: fixed; left: 0; top: 0; z-index: 74; pointer-events: none; border-radius: 22px; opacity: 0; transition: opacity .5s var(--ease); box-shadow: 0 0 0 200vmax rgba(10, 16, 32, .5), 0 0 0 3px rgba(255, 214, 120, .9), 0 0 40px 6px rgba(255, 214, 120, .35); }
+.tspot.on { opacity: 1; }
+@media (max-width: 859px) { .tdim, .tspot { display: none !important; } }

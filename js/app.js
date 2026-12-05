@@ -331,48 +331,95 @@ void main() {
   sheet.addEventListener('click', e => { const ft = e.target.closest('[data-ft]'); if (ft) { const k = ft.dataset.ft; $$('[data-ft]', sheet).forEach(b => b.setAttribute('aria-selected', b === ft)); $$('[data-fp]', sheet).forEach(u => u.hidden = u.dataset.fp !== k); return; } const w = e.target.closest('[data-walk]'); if (w) { unfocus(); walkTo(+w.dataset.walk); return; } const g = e.target.closest('[data-sg]'); if (g && focusId) { const P = PLACES[focusId]; openLB(P.j, +g.dataset.sg, P.photos && { c: P.c, when: P.tag, place: 'off the clock', title: 'That’s me', photos: P.photos }); return; } const c = e.target.closest('[data-case]'); if (c) openCaseAt(c.dataset.case, c); });
   addEventListener('keydown', e => { if (e.key === 'Escape') unfocus(); });
 
-  /* ---------- guided tour ----------
-     Narrated by the browser's own voice for now. To switch to a recorded voice (ElevenLabs):
-     drop the file at /v2/tour/tour.mp3, set TOUR_MP3 to that path and give each step its start time
-     in seconds (at). Captions and camera then follow the recording instead of the browser voice. */
-  const TOUR_MP3 = null;
+  /* ---------- guided tour: the whole site, narrated ----------
+     A commentator walks the visitor through every section, like a match broadcast.
+     Narration is the browser's own voice for now. To use a recorded voice (ElevenLabs), export one file per line
+     as /v2/tour/01.mp3, 02.mp3 ... in TOUR order and set TOUR_MP3_DIR = '/v2/tour/'. Each step then plays its file
+     instead of the browser voice; captions, camera and spotlights stay exactly the same. */
+  const TOUR_MP3_DIR = null;
+  const secY = (sel, f = 0) => { const el = $(sel); if (!el) return null; return top(el) + f * Math.max(0, el.offsetHeight - vh); };
   const TOUR = [
-    { id: null, k: 'Kick-off', t: 'Welcome to the home ground of Manthan Sawant. Full-stack developer, number four on the turf, and one episode away from sleep. Let’s go!' },
-    { id: 'nsut', k: 'KVMIT · 2026', t: 'This is where the training arc began. Kala Vidya Mandir Institute of Technology. Computer Engineering diploma, class of 2026.', say: 'This is where the training arc began. Kaala Vidya Mundir Institute of Technology. Computer Engineering diploma, class of 2026.' },
-    { id: 'mmt', k: 'PsmCodes · 2024–25', t: 'Then, his first real season. PsmCodes. Forty-plus client websites, shipped. The kid was cooking!', say: 'Then, his first real season. P S M Codes. Forty-plus client websites, shipped. The kid was cooking!' },
-    { id: 'oyo', k: 'Thepiecraft · Now', t: 'Now he plays for Thepiecraft. Stores, systems and the code behind the campaigns. Still in form!', say: 'Now he plays for The Pie Craft. Stores, systems, and the code behind the campaigns. Still in form!' },
-    { id: 'eazydiner', k: 'PieCraft CRM · Shipped', t: 'Look at this! PieCraft CRM. Dispatch, stock and every team in one system. What a finish!', say: 'Look at this! Pie Craft C R M. Dispatch, stock, and every team in one system. What a finish!' },
-    { id: 'lucy', k: 'Lucy · Bought at 19', t: 'Hold on, who’s this? That’s Lucy. His dream bike, bought with his own money at nineteen. Absolute scenes!' },
-    { id: 'me', k: 'Full time', t: 'And there he is. Football by evening, anime after dark, code in between. Tap any place to explore, and if you’ve got a project, he’s ready for kick-off.' },
+    // kick-off: big cards in the middle while the camera comes down out of the sky
+    { mid: 1, k: 'Kick-off', t: 'Welcome to Manthan’s home ground.', go: () => { const s = 1.7; tour.rate = .45; tour.cam = clampCam({ x: (vw - SW * s) / 2, y: 0, s }); } },
+    { mid: 1, k: 'Kick-off', t: 'I’m your commentator for today. Get comfortable, and let’s kick off.', go: () => { tour.rate = .55; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
+    // the hero: every place is a chapter
+    { k: 'The ground', t: 'This is his ground. Every place here is a chapter of his story.', go: () => { tour.rate = .8; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
+    { place: 'nsut', k: 'KVMIT · 2023–26', t: 'His college, KVMIT. That’s where the training arc began.', say: 'His college, K V M I T. That’s where the training arc began.' },
+    { place: 'mmt', k: 'PsmCodes · 2024–25', t: 'PsmCodes, the agency he co-founded. Forty-plus client websites, shipped.', say: 'P S M Codes, the agency he co-founded. Forty-plus client websites, shipped.' },
+    { place: 'oyo', k: 'Thepiecraft · Now', t: 'Thepiecraft Marketing, where he plays right now.', say: 'The Pie Craft Marketing, where he plays right now.' },
+    { place: 'eazydiner', k: 'PieCraft CRM', t: 'His flagship build, PieCraft CRM. More on that in a minute.', say: 'His flagship build, Pie Craft C R M. More on that in a minute.' },
+    { place: 'lucy', k: 'Lucy · Bought at 19', t: 'Hold on, who’s this? That’s Lucy. His dream bike, bought with his own money at nineteen.' },
+    { place: 'me', k: 'Number 4', t: 'And that’s the man himself. Number four, on the turf.' },
+    // how he got here
+    { y: () => secY('#story', .8), spot: '#tell', k: 'The story', t: 'Football taught him to read the game. Anime taught him that every hero gets a training arc. Code is where he trains.' },
+    { y: () => secY('#journey', 0), k: 'The journey', t: 'Now, let me show you how he got here. Ten stops, from Virar to Mumbai.' },
+    { walk: 2, k: '2023 · KVMIT', t: 'In 2023, he joins KVMIT in Malad, for Computer Engineering.', say: 'In 2023, he joins K V M I T in Malad, for Computer Engineering.' },
+    { walk: 4, k: '2024 · PsmCodes', t: 'In 2024, he co-founds PsmCodes, and ships forty-plus client sites.', say: 'In 2024, he co-founds P S M Codes, and ships forty-plus client sites.' },
+    { walk: 5, k: '2025 · Medkon & BTC', t: 'In 2025, it’s WordPress and Shopify work, at Medkon and Beyond The Click.' },
+    { walk: 7, k: '2026 · Thepiecraft', t: 'And in February 2026, he signs for Thepiecraft Marketing, as a full-stack developer.', say: 'And in February 2026, he signs for The Pie Craft Marketing, as a full-stack developer.' },
+    // the work
+    { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'This is the highlight reel. Every card in the box is a real project: the problem, the build, and the stack.' },
+    { y: () => secY('#brand', .35), k: 'Client sites', t: 'Then the client sites and side quests. Stores, restaurants and experiments, all live.' },
+    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Flagship · PieCraft CRM', t: 'His flagship, PieCraft CRM. One place for client relationships and the agency’s marketing workflows.', say: 'His flagship, Pie Craft C R M. One place for client relationships and the agency’s marketing workflows.' },
+    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every part', t: 'He built every part of it. Scoping, architecture, backend, frontend, shipping, and the fixes after.' },
+    { y: () => secY('#stackTrack', .7), k: 'The loadout', t: 'His loadout. React, Next.js, TypeScript, Node, and Shopify Hydrogen, among others.' },
+    { y: () => secY('#process', 0) + vh * .1, k: 'The replay', t: 'And before he writes a line of code, he watches the replay. Understand the brief, plan the data, then build in small slices.' },
+    // off the clock
+    { y: () => secY('#life', 0), spot: '#life h2', k: 'Off the clock', t: 'But that’s the work. Off the clock, it’s turf, anime, repeat.' },
+    { y: () => secY('#life', 0) + vh * .45, spot: '#life img[alt*="jersey"]', k: 'Off the clock', t: 'Football in the evenings. Shirt number four, a playmaker, obviously.' },
+    { y: () => secY('#notes', 0), k: 'The wall', t: 'Before you go, leave him a note on this wall. Say hi, or tell him what you’re building.' },
+    // full time
+    { y: () => secY('#hello', 0), spot: '#hello h2', k: 'Full time', t: 'So, that’s Manthan. Open to freelance projects and full-time roles, and he usually replies within a day.' },
+    { k: 'Full time', t: 'Thanks for watching. Now, let’s make your project the main character.' },
   ];
   const npBtn = $('#np'), tcap = $('#tcap'), tcapT = $('#tcapT'), tcapK = $('#tcapK'), tcapP = $('#tcapP');
-  let touring = 0, tourAudio = null, tourWait = 0;
+  const tdim = document.createElement('div'); tdim.className = 'tdim'; document.body.appendChild(tdim);
+  const tspot = document.createElement('div'); tspot.className = 'tspot'; document.body.appendChild(tspot);
+  let touring = 0, tourWait = 0, tourAudio = null, spotEl = null, spotRaf = 0;
   const synth = 'speechSynthesis' in window ? speechSynthesis : null;
   const pickVoice = () => { const v = synth ? synth.getVoices().filter(x => /^en/i.test(x.lang)) : [];
     return v.find(x => /Google UK English Male|Ravi|Guy|Ryan|Daniel/i.test(x.name)) || v.find(x => /en-(IN|GB)/i.test(x.lang)) || v[0] || null; };
-  if (synth) { synth.getVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', () => {}); }
-  const sleep = ms => new Promise(r => { tourWait = setTimeout(r, ms); });
-  // speak one line; resolves when it ends. Chrome sometimes never fires onend, so a word-count timer backs it up
-  const speak = (text, run) => new Promise(done => {
-    const est = 1200 + text.split(/\s+/).length * 360; let fin = false; const t0 = Date.now(); const end = () => { if (fin) return; fin = true; clearTimeout(safety); const left = est * .8 - (Date.now() - t0); left > 0 && run === touring ? setTimeout(done, left) : done(); };   // no voice on this device? the caption still stays up long enough to read
-    const safety = setTimeout(end, est * 1.6);
-    if (!synth) { setTimeout(end, est); return; }
+  if (synth) synth.getVoices();
+  const wait = ms => new Promise(r => { tourWait = setTimeout(r, ms); });
+  // one line of commentary; resolves when it ends. Chrome sometimes never fires onend, so a timer backs it up,
+  // and a device with no voice still keeps each caption up long enough to read
+  const speak = (text, run, n) => new Promise(done => {
+    const est = 1200 + text.split(/\s+/).length * 360, t0 = Date.now(); let fin = false;
+    const end = () => { if (fin) return; fin = true; clearTimeout(safety); const left = est * .8 - (Date.now() - t0); left > 0 && run === touring ? setTimeout(done, left) : done(); };
+    const safety = setTimeout(end, est * 1.8);
+    if (TOUR_MP3_DIR) { tourAudio = new Audio(TOUR_MP3_DIR + String(n + 1).padStart(2, '0') + '.mp3'); tourAudio.onended = tourAudio.onerror = end; tourAudio.play().catch(end); return; }
+    if (!synth) return;
     const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = 1.04; u.pitch = 1; u.onend = u.onerror = end;
-    synth.cancel(); synth.speak(u);
-    if (run !== touring) end();
+    u.rate = 1.04; u.onend = u.onerror = end; synth.cancel(); synth.speak(u);
   });
-  function showStep(s, n) {
-    tcapK.textContent = s.k; tcapT.textContent = s.t; tcap.classList.remove('swap'); void tcap.offsetWidth; tcap.classList.add('swap');
-    tcapP.style.width = ((n + 1) / TOUR.length * 100) + '%';
-    $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === s.id));
-    if (s.id && SPOT[s.id]) { tour.cam = focusCam(s.id); tour.spot = SPOT[s.id]; tour.lit = true; tour.rate = reduce ? 99 : 1.5; }
-    else { tour.cam = null; tour.lit = false; tour.spot = null; }
+  // the spotlight: a rounded window over the thing being talked about, the rest of the page dimmed
+  const trackSpot = () => { if (!spotEl) return; const r = spotEl.getBoundingClientRect(), p = 14;
+    tspot.style.transform = 'translate(' + (r.left - p) + 'px,' + (r.top - p) + 'px)'; tspot.style.width = (r.width + p * 2) + 'px'; tspot.style.height = (r.height + p * 2) + 'px';
+    spotRaf = requestAnimationFrame(trackSpot); };
+  const spotOn = sel => { cancelAnimationFrame(spotRaf); spotEl = sel ? $(sel) : null; tspot.classList.toggle('on', !!spotEl); if (spotEl) trackSpot(); };
+  const placeOn = id => { $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === id));
+    if (id && SPOT[id]) { tour.cam = focusCam(id); tour.spot = SPOT[id]; tour.lit = true; tour.rate = reduce ? 99 : 1.5; } else { tour.lit = false; tour.spot = null; } };
+  async function step(s, n, run) {
+    // the caption changes when the camera has arrived, together with the voice
+    const caption = () => { tcapK.textContent = s.k; tcapT.textContent = s.t; tcap.classList.remove('swap'); void tcap.offsetWidth; tcap.classList.add('swap');
+      tcap.classList.toggle('mid', !!s.mid); tdim.classList.toggle('on', !!s.mid); tcapP.style.width = ((n + 1) / TOUR.length * 100) + '%'; };
+    if (s.mid || s.place !== undefined || s.go) caption();
+    let settle = n ? 700 : 300;
+    if (s.place !== undefined || s.go) { if (s.go) { placeOn(null); s.go(); } else placeOn(s.place); spotOn(null); settle = s.go && !n ? 300 : 1000; }
+    else if (s.walk !== undefined) { spotOn(null); walkTo(s.walk); settle = 2500; }
+    else if (s.y) { const y = s.y(); spotOn(null); if (y != null) { const d = Math.min(2.4, .9 + Math.abs(y - Y()) / 2600); goTo(Math.max(0, y), d); settle = d * 1000 + 350; } }
+    await wait(settle); if (touring !== run) return;
+    // a scene that has played folds its scroll track away, which moves everything below it: measure again and correct
+    for (let k = 0; k < 2 && s.y; k++) { const y2 = s.y(); if (y2 == null || Math.abs(y2 - Y()) < 120) break; goTo(Math.max(0, y2), 1.1); await wait(1400); if (touring !== run) return; }
+    if (s.spot) { const el = $(s.spot), r = el && el.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > vh * .78)) { goTo(Math.max(0, top(el) - vh * .18), 1); await wait(1250); if (touring !== run) return; } spotOn(s.spot); }
+    caption();
+    await speak(s.say || s.t, run, n);
   }
   function endTour() {
     if (!touring) return; touring = 0; clearTimeout(tourWait);
     if (synth) synth.cancel(); if (tourAudio) { tourAudio.pause(); tourAudio = null; }
-    tour.cam = null; tour.lit = false; tour.spot = null;
+    spotOn(null); tdim.classList.remove('on'); tcap.classList.remove('mid');
+    tour.cam = null; tour.lit = false; tour.spot = null; tour.back = true;
     $$('.pin', scene).forEach(b => b.classList.remove('on'));
     heroCopy.style.opacity = ''; hint.style.opacity = ''; chips.style.opacity = '';
     tcap.classList.remove('on'); setTimeout(() => { if (!touring) tcap.hidden = true; }, 500);
@@ -381,27 +428,14 @@ void main() {
   }
   async function startTour() {
     if (touring) return endTour();
-    unfocus(); if (pV > .02 || scrollY > vTop + 4) { goTo(vTop); await new Promise(r => setTimeout(r, 700)); }
+    unfocus(); if (Y() > 4) { goTo(0); await new Promise(r => setTimeout(r, 500)); }
     const run = touring = Date.now();
     document.documentElement.classList.add('touring'); npBtn.classList.add('on'); npBtn.querySelector('.np-t').textContent = 'Stop tour';
     heroCopy.style.opacity = 0; hint.style.opacity = 0; chips.style.opacity = 0;
     tcap.hidden = false; requestAnimationFrame(() => tcap.classList.add('on'));
     setTimeout(() => { if (touring === run) { addEventListener('wheel', endTour, { passive: true }); addEventListener('touchmove', endTour, { passive: true }); } }, 900);
-    if (TOUR_MP3) {   // recorded voice: steps follow the audio clock
-      tourAudio = new Audio(TOUR_MP3); let n = -1;
-      tourAudio.addEventListener('timeupdate', () => { if (touring !== run) return; const t = tourAudio.currentTime; let k = 0; TOUR.forEach((s, i) => { if (t >= (s.at || 0)) k = i; }); if (k !== n) showStep(TOUR[n = k], k); });
-      tourAudio.addEventListener('ended', () => setTimeout(() => touring === run && endTour(), 1200));
-      showStep(TOUR[n = 0], 0); tourAudio.play().catch(endTour); return;
-    }
-    for (let i = 0; i < TOUR.length; i++) {
-      if (touring !== run) return;
-      showStep(TOUR[i], i); await sleep(i ? 900 : 300);   // let the camera land before she talks
-      if (touring !== run) return;
-      await speak(TOUR[i].say || TOUR[i].t, run);
-      if (touring !== run) return;
-      await sleep(500);
-    }
-    await sleep(1200); if (touring === run) endTour();
+    for (let i = 0; i < TOUR.length; i++) { if (touring !== run) return; await step(TOUR[i], i, run); if (touring !== run) return; await wait(450); }
+    await wait(1500); if (touring === run) endTour();
   }
   npBtn.addEventListener('click', startTour);
   $('#tcapX').addEventListener('click', endTour);
