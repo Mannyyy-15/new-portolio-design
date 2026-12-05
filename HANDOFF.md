@@ -210,3 +210,14 @@
   - Moved `server.js` to `scripts/dev-server.js` (with `ROOT = path.resolve(__dirname, '..')`) and updated `package.json` `start`/`dev` scripts.
   - Updated `vercel.json` with `"framework": null`, `"buildCommand": ""`, `"outputDirectory": "."`.
   - Converted `api/notes.js` and `api/visits.js` to CommonJS `module.exports`.
+
+## Entry 24 — Resume-Aligned Copy, 10-Stop Journey, Scroll-Driven Sites, Notes Persistence
+- **Date:** 2026-12-05
+- **Status:** Fixed locally, verified on desktop and mobile; push to GitHub for Vercel auto-redeploy.
+- **Changes Made:**
+  - Journey rebuilt around 10 stops: Roots, Virar, KVMIT, Advantech, PsmCodes, Medkon, Beyond The Click, Thepiecraft Marketing, Storefronts, What's next. Copy, map landmarks, pin coordinates and timeline dots all follow the 10 stops.
+  - "Sites & stores" now moves horizontally from vertical page scroll (sticky pin + progress bar) instead of manual arrows. List updated to Avirena Jewels, The PieCraft Rugs, Mumbai Bazar, Chaat Lounge, Thepiecraft Marketing, DG Sports Club, Mom's Cloud Kitchen, YatriSync, Fragile Base; screenshots stored as `images/site-*.webp`.
+  - Restored the notes form controller that was lost in the site rewrite: open/close, avatar shuffle and photo upload, company suggestions, validation, submit, read modal and "view all" wall.
+  - Notes now also save to `localStorage` (`jc-notes`), so a note survives a refresh even when the serverless instance forgets it.
+  - `api/notes.js` writes to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set (Storage → Blob in the Vercel dashboard), otherwise falls back to per-instance memory.
+- **Known limit:** without `BLOB_READ_WRITE_TOKEN`, notes are durable only in the browser that wrote them (same device). Set the token for a wall shared across devices.

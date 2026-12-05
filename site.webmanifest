@@ -1,8 +1,13 @@
 {
-  "name": "Manthan Sawant",
+  "name": "Manthan Sawant · Full-Stack Developer",
   "short_name": "Manthan",
+  "description": "Portfolio of Manthan Sawant, full-stack developer in Mumbai.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFF8EC",
-  "theme_color": "#2F7FD8"
+  "theme_color": "#2F7FD8",
+  "icons": [
+    { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }
