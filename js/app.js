@@ -1479,12 +1479,17 @@ void main() {
     const rimL = new T.DirectionalLight(0xFFFFFF, 1.5); rimL.position.set(-5, 5, -5); scene3.add(rimL);
     const botL = new T.DirectionalLight(0xFFFFFF, 1.0); botL.position.set(0, -5, 0); scene3.add(botL);
 
-    // Load studio HDRI environment map with EquirectangularReflectionMapping
+    // Load studio HDRI environment map with EquirectangularReflectionMapping (exact ousmaneballondor.fr setup)
+    let hdrTex = null;
     if (RGBELoader) {
       try {
         new RGBELoader().load('/v2/models/studio.hdr', tex => {
           tex.mapping = T.EquirectangularReflectionMapping;
+          hdrTex = tex;
           scene3.environment = tex;
+          trophies.forEach(t => t.ballGrp.traverse(o => {
+            if (o.isMesh && o.material) { o.material.envMap = tex; o.material.envMapIntensity = 1; o.material.needsUpdate = true; }
+          }));
         });
       } catch (_) {}
     }
@@ -1582,6 +1587,9 @@ void main() {
           const clone = proto.clone(true);
           clone.scale.setScalar(scale);
           clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+          if (hdrTex) clone.traverse(o => {
+            if (o.isMesh && o.material) { o.material.envMap = hdrTex; o.material.envMapIntensity = 1; o.material.needsUpdate = true; }
+          });
           t.ballGrp.clear();
           t.ballGrp.add(clone);
         });

@@ -416,3 +416,10 @@
   - Applied `renderer.outputColorSpace = T.SRGBColorSpace`, `ACESFilmicToneMapping` (`1.0`), `AmbientLight(0xFFFFFF, 2.5)`, and three neutral-white `DirectionalLight`s (`1.5`, `1.5`, `1.0`) matching `ousmaneballondor.fr`.
   - Applied `tex.mapping = T.EquirectangularReflectionMapping; scene3.environment = tex;` directly for `studio.hdr` so the trophies render in bright champagne gold rather than dark copper-orange.
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 36 — Applied Direct `envMap` Assignment on `ballondor.glb` Meshes & Cache-Busted `app.js?v=2`
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Applied `o.material.envMap = hdrTex; o.material.envMapIntensity = 1; o.material.needsUpdate = true;` across all `ballondor.glb` meshes (both when `studio.hdr` loads and when `ballondor.glb` loads), matching `ousmaneballondor.fr` exactly.
+  - Bumped `/js/app.js?v=2` in `index.html` to bust browser/CDN caching.
