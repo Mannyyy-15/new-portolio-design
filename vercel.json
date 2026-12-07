@@ -106,6 +106,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/work/yatrisync",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "index, follow"
+        }
+      ]
     }
   ],
   "trailingSlash": false
