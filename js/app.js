@@ -2244,30 +2244,13 @@ void main() {
   let bTop = 0, bRange = 1, bShift = 0;
   let bManual = false;
   function layoutBrand() {
-    bManual = false; brandSec.classList.toggle('manual', bManual);
-    if (bManual) { brandSec.style.height = ''; brandRow.style.transform = ''; bTop = top(brandSec); bRange = 1; bShift = 0; return; }
-    bShift = Math.max(0, brandRow.scrollWidth - vw);
-    brandSec.style.height = (vh + bShift * 1.1) + 'px';
-    bTop = top(brandSec); bRange = Math.max(1, brandSec.offsetHeight - vh);
+    if (!SITES.length) return;
+    brandSec.classList.add('manual');
+    brandRow.style.transform = '';
+    if (brandFit) { brandFit.kill(); brandFit = null; }
+    if (brandProg) brandProg.style.setProperty('--p', '100%');
   }
-  const bcur = { x: 0 };
-  const bStep = d => { const c = brandRow.querySelector('.site'); brandRow.scrollBy({ left: d * (c ? c.offsetWidth + 40 : vw * .6), behavior: reduce ? 'auto' : 'smooth' }); };
-  $('#bPrev').addEventListener('click', () => bStep(-1)); $('#bNext').addEventListener('click', () => bStep(1));
-  const bEnds = () => { $('#bPrev').disabled = brandRow.scrollLeft < 8; $('#bNext').disabled = brandRow.scrollLeft > brandRow.scrollWidth - brandRow.clientWidth - 8; };
-  brandRow.addEventListener('scroll', bEnds, { passive: true }); setTimeout(bEnds, 500);
-  let bAuto = 0, bStop = false;
-  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => brandRow.addEventListener(ev, () => { bStop = true; clearInterval(bAuto); }, { passive: true }));
-  [$('#bPrev'), $('#bNext')].forEach(b => b.addEventListener('click', () => { bStop = true; clearInterval(bAuto); }));
-  new IntersectionObserver((es, o) => es.forEach(e => { if (!bManual || !e.isIntersecting || bStop || reduce) return; o.disconnect();
-    setTimeout(() => { if (bStop) return; bAuto = setInterval(() => { if (bStop || brandRow.scrollLeft > brandRow.scrollWidth - brandRow.clientWidth - 8) { clearInterval(bAuto); if (!bStop) setTimeout(() => brandRow.scrollTo({ left: 0, behavior: 'smooth' }), 1400); return; } bStep(1); }, 2200); }, 900); }), { threshold: .45 }).observe(brandRow);
-  function frameBrand(dt) {
-    if (bManual) return;
-    const q = clamp(-brandSec.getBoundingClientRect().top / bRange);
-    const k = reduce ? 1 : 1 - Math.exp(-dt * 8);
-    bcur.x += (-q * bShift - bcur.x) * k;
-    brandRow.style.transform = `translate3d(${bcur.x.toFixed(1)}px, 0, 0)`;
-    brandProg.style.setProperty('--p', (q * 100).toFixed(1) + '%');
-  }
+  function frameBrand() { /* no-op: brand is a normal horizontal strip */ }
 
   /* =========================================================
      5 · HOW I WORK
