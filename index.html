@@ -36,6 +36,22 @@
 <meta name="twitter:description" content="Mumbai full-stack developer building headless Shopify (Hydrogen), React/Next.js apps, CRMs and POS systems. 40+ client sites shipped.">
 <meta name="twitter:image" content="https://manthansawant.vercel.app/images/og-card.jpg">
   <meta name="twitter:image:alt" content="Illustrated Mumbai at sunset: Manthan in his number 4 jersey on a turf pitch, KVMIT behind him, the PsmCodes studio, the Thepiecraft Marketing office, his motorbike Lucy and a desk with a CRM dashboard">
+  <script>/* /work/yatrisync is its own indexable page, not a homepage duplicate */
+  if (/^\/work\/yatrisync\/?$/.test(location.pathname)) {
+    const u = location.origin + '/work/yatrisync';
+    const t = 'YAARI (YatriSync) · Group-ride convoy app case study | Manthan Sawant';
+    const d = 'Case study: YAARI (YatriSync), a group-ride convoy app by Manthan Sawant with live location sharing, a 90-second convoy-separation forecast, 6 ride signals and one-tap rejoin routing.';
+    document.title = t;
+    const set = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el[attr] = val; };
+    set('meta[name="description"]', 'content', d);
+    set('link[rel="canonical"]', 'href', u);
+    set('meta[property="og:url"]', 'content', u);
+    set('meta[property="og:title"]', 'content', t);
+    set('meta[property="og:description"]', 'content', d);
+    set('meta[name="twitter:title"]', 'content', t);
+    set('meta[name="twitter:description"]', 'content', d);
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(l => l.href = u);
+  }</script>
   <link rel="me" href="https://github.com/Mannyyy-15">
   <link rel="me" href="https://www.linkedin.com/in/manthan-sawant">
   <link rel="me" href="https://www.instagram.com/mannyyy.15_">

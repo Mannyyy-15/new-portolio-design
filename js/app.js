@@ -2197,6 +2197,10 @@ void main() {
   const idFromPath = () => { const m = location.pathname.match(/^\/work\/([a-z0-9-]+)\/?$/); if (!m) return null; return Object.keys(CS_SLUG).find(k => CS_SLUG[k] === m[1]) || null; };
   const setRoute = (w, how = 'push') => {
     document.title = w ? csTitle(w) : HOME_TITLE;
+    const canon = location.origin + (w ? `/work/${CS_SLUG[w.id]}` : '/');
+    const cl = document.querySelector('link[rel="canonical"]'); if (cl) cl.href = canon;
+    const ogu = document.querySelector('meta[property="og:url"]'); if (ogu) ogu.content = canon;
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(l => l.href = canon);
     if (!ROUTED) return;
     const path = w ? `/work/${CS_SLUG[w.id]}` : '/';
     if (location.pathname === path) return;
