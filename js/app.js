@@ -1464,6 +1464,7 @@ void main() {
       renderer = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
     } catch (_) { boxStage.classList.remove('rack3d'); cv.remove(); tip.remove(); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
 
@@ -1472,18 +1473,18 @@ void main() {
     cam3.position.set(0, 1.5, 8.8);
     cam3.lookAt(0, 0.42, 0);
 
-    // Neutral studio lighting so studio.hdr + ballondor.glb keep their authentic original colors (no oversaturation)
-    scene3.add(new T.AmbientLight(0xFFFFFF, 0.28));
-    const keyL = new T.DirectionalLight(0xFFFFFF, 0.65); keyL.position.set(4, 7, 6); scene3.add(keyL);
-    const rimL = new T.DirectionalLight(0xFFFFFF, 0.35); rimL.position.set(-5, 4, -4); scene3.add(rimL);
+    // Exact studio lighting from ousmaneballondor.fr for authentic champagne-gold reflections
+    scene3.add(new T.AmbientLight(0xFFFFFF, 2.5));
+    const keyL = new T.DirectionalLight(0xFFFFFF, 1.5); keyL.position.set(5, 5, 5); scene3.add(keyL);
+    const rimL = new T.DirectionalLight(0xFFFFFF, 1.5); rimL.position.set(-5, 5, -5); scene3.add(rimL);
+    const botL = new T.DirectionalLight(0xFFFFFF, 1.0); botL.position.set(0, -5, 0); scene3.add(botL);
 
-    // Load studio HDRI environment map for authentic metallic gold reflections
+    // Load studio HDRI environment map with EquirectangularReflectionMapping
     if (RGBELoader) {
       try {
-        const pmrem = new T.PMREMGenerator(renderer);
         new RGBELoader().load('/v2/models/studio.hdr', tex => {
-          scene3.environment = pmrem.fromEquirectangular(tex).texture;
-          tex.dispose(); pmrem.dispose();
+          tex.mapping = T.EquirectangularReflectionMapping;
+          scene3.environment = tex;
         });
       } catch (_) {}
     }
