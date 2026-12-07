@@ -327,3 +327,11 @@
   - **Expanded Tour Script:** Added full cinematic beats across Valley, Story, Journey (`KVMIT`, `PsmCodes`, `Medkon & BTC`, `Thepiecraft`), Work, Client sites, YAARI story & hats, Stack, Replay, Off the clock, Notes wall, and Say hi.
   - **YAARI (`#llRev`) Styling:** Added the inline rounded app icon (`yaari-icon.png`), FindMy radar icon, and pin icon matching the reference's `"It's like FindMy, but for..."` highlight style.
   - **Pin Wall (`#life`):** Restored the center draggable spinning vinyl disc (`"On repeat · Late-night mix"`) so the corkboard layout matches the reference.
+
+## Entry 27 — Fixed YAARI Inline Icon Sizing & Desktop Night-Mode Hero Redraw
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Root Cause & Fixes:**
+  - **Oversized/unstyled icons in `#lastlook`:** `.ll-ic`, `.ll-app`, `@keyframes icring`, and `@keyframes icbob` were missing from `css/styles.css`. Added exact sizing (`0.9em`/`0.92em` inline) + radar pulse & bobbing animations, and replaced `images/yaari-icon.png` with `YatriSync/assets/icon.png` (full-bleed square app icon).
+  - **Desktop Night-mode hero redraw:** Updated `wantN()` in `js/app.js` to trigger `glKey = ''; drawGL(...)` immediately once `hero-manthan-anime-night.webp` finishes loading so Dark Mode switches instantaneously on desktop.
+  - Bumped stylesheet cache-buster in `index.html` to `?v=4`.

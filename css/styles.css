@@ -2777,6 +2777,17 @@ html:has(.cs.open) .sfx-btn { display: none; }
   .nw-actions .nw-cta { width: auto !important; height: 44px !important; padding: 0 16px 0 6px !important; gap: 8px; font-size: 14px !important; }
   .nw-actions .nw-pen { width: 32px; height: 32px; }
 }
+.ll-ic { position: relative; display: inline-block; width: .92em; height: .92em; vertical-align: -.14em; margin: 0 .04em; }
+.ll-ic svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; animation: icbob 2.6s ease-in-out infinite; }
+.ll-ic::before, .ll-ic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; margin: -50% 0 0 -50%; border-radius: 50%; border: .05em solid var(--rc); opacity: 0; animation: icring 2.2s var(--ease) infinite; }
+.ll-ic::after { animation-delay: 1.1s; }
+.ll-ic.fm { --rc: #1DB954; } .ll-ic.ll-loc { --rc: #FF6B4A; }
+.ll-ic.ll-loc::before, .ll-ic.ll-loc::after { top: 88%; height: 36%; }
+.ll-app { display: inline-block; width: .9em; height: .9em; vertical-align: -.12em; }
+.ll-app img { display: block; width: 100%; height: 100%; border-radius: .22em; object-fit: cover; box-shadow: 0 .08em .2em rgba(58, 38, 22, .35); animation: icbob 3s ease-in-out infinite; }
+@keyframes icring { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes icbob { 50% { transform: translateY(-.06em) rotate(-4deg); } }
+
 /* ---------- take a tour ---------- */
 .np.tour { gap: 10px; padding: 0 18px 0 7px; background: rgba(16, 28, 56, .74) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), 0 10px 28px -10px rgba(8, 14, 32, .55) !important; backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); transition: transform .4s var(--spring), box-shadow .8s ease, opacity .4s; }
 .np.tour:hover { background: rgba(22, 38, 74, .86) !important; }
