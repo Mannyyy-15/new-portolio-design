@@ -372,75 +372,417 @@ void main() {
     { y: () => secY('#hello', 0), spot: '#hello h2', k: 'Full time', t: 'So, that’s Manthan. Open to freelance projects and full-time roles, and he usually replies within a day.' },
     { k: 'Full time', t: 'Thanks for watching. Now, let’s make your project the main character.' },
   ];
-  const npBtn = $('#np'), tcap = $('#tcap'), tcapT = $('#tcapT'), tcapK = $('#tcapK'), tcapP = $('#tcapP');
-  const tdim = document.createElement('div'); tdim.className = 'tdim'; document.body.appendChild(tdim);
-  const tspot = document.createElement('div'); tspot.className = 'tspot'; document.body.appendChild(tspot);
-  let touring = 0, tourWait = 0, tourAudio = null, spotEl = null, spotRaf = 0;
-  const synth = 'speechSynthesis' in window ? speechSynthesis : null;
-  const pickVoice = () => { const v = synth ? synth.getVoices().filter(x => /^en/i.test(x.lang)) : [];
-    return v.find(x => /Google UK English Male|Ravi|Guy|Ryan|Daniel/i.test(x.name)) || v.find(x => /en-(IN|GB)/i.test(x.lang)) || v[0] || null; };
-  if (synth) synth.getVoices();
-  const wait = ms => new Promise(r => { tourWait = setTimeout(r, ms); });
-  // one line of commentary; resolves when it ends. Chrome sometimes never fires onend, so a timer backs it up,
-  // and a device with no voice still keeps each caption up long enough to read
-  const speak = (text, run, n) => new Promise(done => {
-    const est = 1200 + text.split(/\s+/).length * 360, t0 = Date.now(); let fin = false;
-    const end = () => { if (fin) return; fin = true; clearTimeout(safety); const left = est * .8 - (Date.now() - t0); left > 0 && run === touring ? setTimeout(done, left) : done(); };
-    const safety = setTimeout(end, est * 1.8);
-    if (TOUR_MP3_DIR) { tourAudio = new Audio(TOUR_MP3_DIR + String(n + 1).padStart(2, '0') + '.mp3'); tourAudio.onended = tourAudio.onerror = end; tourAudio.play().catch(end); return; }
-    if (!synth) return;
-    const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = 1.04; u.onend = u.onerror = end; synth.cancel(); synth.speak(u);
-  });
-  // the spotlight: a rounded window over the thing being talked about, the rest of the page dimmed
-  const trackSpot = () => { if (!spotEl) return; const r = spotEl.getBoundingClientRect(), p = 14;
-    tspot.style.transform = 'translate(' + (r.left - p) + 'px,' + (r.top - p) + 'px)'; tspot.style.width = (r.width + p * 2) + 'px'; tspot.style.height = (r.height + p * 2) + 'px';
-    spotRaf = requestAnimationFrame(trackSpot); };
-  const spotOn = sel => { cancelAnimationFrame(spotRaf); spotEl = sel ? $(sel) : null; tspot.classList.toggle('on', !!spotEl); if (spotEl) trackSpot(); };
-  const placeOn = id => { $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === id));
-    if (id && SPOT[id]) { tour.cam = focusCam(id); tour.spot = SPOT[id]; tour.lit = true; tour.rate = reduce ? 99 : 1.5; } else { tour.lit = false; tour.spot = null; } };
-  async function step(s, n, run) {
-    // the caption changes when the camera has arrived, together with the voice
-    const caption = () => { tcapK.textContent = s.k; tcapT.textContent = s.t; tcap.classList.remove('swap'); void tcap.offsetWidth; tcap.classList.add('swap');
-      tcap.classList.toggle('mid', !!s.mid); tdim.classList.toggle('on', !!s.mid); tcapP.style.width = ((n + 1) / TOUR.length * 100) + '%'; };
-    if (s.mid || s.place !== undefined || s.go) caption();
-    let settle = n ? 700 : 300;
-    if (s.place !== undefined || s.go) { if (s.go) { placeOn(null); s.go(); } else placeOn(s.place); spotOn(null); settle = s.go && !n ? 300 : 1000; }
-    else if (s.walk !== undefined) { spotOn(null); walkTo(s.walk); settle = 2500; }
-    else if (s.y) { const y = s.y(); spotOn(null); if (y != null) { const d = Math.min(2.4, .9 + Math.abs(y - Y()) / 2600); goTo(Math.max(0, y), d); settle = d * 1000 + 350; } }
-    await wait(settle); if (touring !== run) return;
-    // a scene that has played folds its scroll track away, which moves everything below it: measure again and correct
-    for (let k = 0; k < 2 && s.y; k++) { const y2 = s.y(); if (y2 == null || Math.abs(y2 - Y()) < 120) break; goTo(Math.max(0, y2), 1.1); await wait(1400); if (touring !== run) return; }
-    if (s.spot) { const el = $(s.spot), r = el && el.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > vh * .78)) { goTo(Math.max(0, top(el) - vh * .18), 1); await wait(1250); if (touring !== run) return; } spotOn(s.spot); }
-    caption();
-    await speak(s.say || s.t, run, n);
-  }
-  function endTour() {
-    if (!touring) return; touring = 0; clearTimeout(tourWait);
-    if (synth) synth.cancel(); if (tourAudio) { tourAudio.pause(); tourAudio = null; }
-    spotOn(null); tdim.classList.remove('on'); tcap.classList.remove('mid');
-    tour.cam = null; tour.lit = false; tour.spot = null; tour.back = true;
-    $$('.pin', scene).forEach(b => b.classList.remove('on'));
-    heroCopy.style.opacity = ''; hint.style.opacity = ''; chips.style.opacity = '';
-    tcap.classList.remove('on'); setTimeout(() => { if (!touring) tcap.hidden = true; }, 500);
-    document.documentElement.classList.remove('touring'); npBtn.classList.remove('on'); npBtn.querySelector('.np-t').textContent = 'Take a tour';
-    removeEventListener('wheel', endTour); removeEventListener('touchmove', endTour);
-  }
-  async function startTour() {
-    if (touring) return endTour();
-    unfocus(); if (Y() > 4) { goTo(0); await new Promise(r => setTimeout(r, 500)); }
-    const run = touring = Date.now();
-    document.documentElement.classList.add('touring'); npBtn.classList.add('on'); npBtn.querySelector('.np-t').textContent = 'Stop tour';
-    heroCopy.style.opacity = 0; hint.style.opacity = 0; chips.style.opacity = 0;
-    tcap.hidden = false; requestAnimationFrame(() => tcap.classList.add('on'));
-    setTimeout(() => { if (touring === run) { addEventListener('wheel', endTour, { passive: true }); addEventListener('touchmove', endTour, { passive: true }); } }, 900);
-    for (let i = 0; i < TOUR.length; i++) { if (touring !== run) return; await step(TOUR[i], i, run); if (touring !== run) return; await wait(450); }
-    await wait(1500); if (touring === run) endTour();
-  }
-  npBtn.addEventListener('click', startTour);
-  $('#tcapX').addEventListener('click', endTour);
-  addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
-  addEventListener('pagehide', endTour);
+  const npBtn = $('#np');
+  (() => {
+    const btn = npBtn; if (!btn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    const eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+
+    // Build timeline from Manthan's TOUR script: 0..7.6s orb welcome, 7.6..13.4s cloud flight, 13.4s+ guided walkthrough
+    const INTRO_END = 13.4;
+    const STEPS = [];
+    let jt = INTRO_END;
+    const chaps = [0, INTRO_END];
+    let lastKind = '';
+    TOUR.slice(2).forEach((item, idx) => {
+      const txt = item.t || '';
+      const dur = Math.max(2.6, 1.3 + txt.split(/\s+/).length * 0.34);
+      const kind = item.place !== undefined || item.go ? 'hero' : item.walk !== undefined ? 'map' : item.y ? 'pg' : 'end';
+      if (kind !== lastKind && idx > 0) chaps.push(jt);
+      lastKind = kind;
+      STEPS.push({ ...item, t: jt, d: dur, end: jt + dur, kind, idx });
+      jt += dur + 0.55;
+    });
+    const END = jt + 0.4;
+    const CHAPS = [...new Set(chaps)].slice(0, 8);
+
+    const CARDS = [
+      { t: 1.4, out: 7.4, pos: 'mid', lines: [['big', [[1.4, 3.3, 'Welcome to the world of *Manthan.*']]], ['sub', [[3.5, 6.2, 'I’m your commentator for today. Let’s fly in.']]]] },
+      ...STEPS.map(s => ({
+        t: s.t, out: s.end + 0.15, pos: 'low', lite: s.kind === 'map' || s.kind === 'pg',
+        lines: [[s.kind === 'map' || s.kind === 'pg' ? 'jm' : 'lo', [[s.t, s.end - 0.15, s.t_text || s.t]]]]
+      }))
+    ];
+    // Fix text property collision on step object
+    STEPS.forEach((s, i) => { CARDS[i + 1].lines[0][1][0][2] = s.t_raw || TOUR[i + 2].t; });
+
+    const wordsHTML = (txt, s, e) => {
+      const ws = txt.split(' '), L = Math.max(1, txt.length); let c = 0;
+      return ws.map(w => {
+        const at = s + (e - s) * (c / L) - .06; c += w.length + 1;
+        const it = /^\*.*\*$/.test(w);
+        return `<span class="tr-w" data-t="${at.toFixed(2)}">${it ? `<em>${w.slice(1, -1)}</em>` : w}</span>`;
+      }).join(' ');
+    };
+    function mkCard(C) {
+      const el = document.createElement('div'); el.className = 'tr-cap ' + C.pos;
+      el.innerHTML = C.lines.map(([cls, segs]) => `<p class="tr-l ${cls}">${segs.map(([s, e, tx]) => wordsHTML(tx, s, e)).join(' ')}</p>`).join('');
+      root.insertBefore(el, $('.tr-ctl', root));
+      const ws = [];
+      $$('.tr-l', el).forEach((l, li) => {
+        const t0 = C.lines[li][1][0][0] - .1;
+        $$('.tr-w', l).forEach((w, i) => ws.push([w, t0 + i * .03]));
+      });
+      return { el, C, ws, out: false };
+    }
+
+    // 3D painted clouds canvas
+    const CLOUD = new Image(); CLOUD.decoding = 'async'; CLOUD.src = '/v2/h/cloud_s.webp';
+    let ctx = null, shapes = null, puffs = [], dpr = 1, flew = false;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function cut() {
+      const W = CLOUD.naturalWidth, H = CLOUD.naturalHeight; if (!W || !H) return;
+      const mk = (sx, sy, sw, sh, flip, soft) => {
+        const c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
+        const x = c.getContext('2d');
+        if (flip) { x.translate(c.width, 0); x.scale(-1, 1); }
+        x.drawImage(CLOUD, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        x.setTransform(c.width / 2, 0, 0, c.height / 2, c.width / 2, c.height * .54);
+        x.globalCompositeOperation = 'destination-in';
+        const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, '#000'); g.addColorStop(soft ? .55 : .7, '#000'); g.addColorStop(.98, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(-1.2, -1.3, 2.4, 2.6);
+        return c;
+      };
+      shapes = [mk(0, 0, W, H), mk(0, 0, W, H, true), mk(0, H * .32, W * .52, H * .68, false, true), mk(W * .5, H * .22, W * .5, H * .78, true, true)];
+    }
+    function spawn(P, far, centre, wide) {
+      const ang = rnd(0, Math.PI * 2), r = centre ? rnd(0, .4) : rnd(wide ? 1.35 : .95, 2.6);
+      P.x = Math.cos(ang) * r * 1.7; P.y = Math.sin(ang) * r * .62 + .3; P.z = far ? rnd(6, 8) : rnd(.9, 8);
+      P.fog = !centre && Math.random() < .1; P.s = Math.floor(Math.random() * 4);
+      P.k = P.fog ? rnd(2.2, 3.4) : rnd(.8, 1.6); P.d = rnd(-.025, .025); P.dead = false;
+      return P;
+    }
+    const FOG = (() => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const x = c.getContext('2d'); x.setTransform(256, 0, 0, 128, 256, 128);
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.fillRect(-1, -1, 2, 2); return c;
+    })();
+    function glInit() {
+      ctx = cv.getContext('2d'); puffs = Array.from({ length: 20 }, () => spawn({}, false, false, true)); flew = false;
+      if (CLOUD.complete && CLOUD.naturalWidth) cut(); else CLOUD.onload = cut;
+    }
+    function sizeCv() {
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+      if (cv && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+    }
+    function drawSky(T, speed, dT, sky, alpha) {
+      if (!ctx) return;
+      const W = cv.width, H = cv.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+      if (sky > .001) {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#1E3A8A'); g.addColorStop(.3, '#3B82F6'); g.addColorStop(.6, '#93C5FD'); g.addColorStop(.82, '#FDE68A'); g.addColorStop(1, '#FDBA74');
+        ctx.globalAlpha = sky; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        const su = sm(8.2, 9.9, T) * (T < 16 ? 1 : 0);
+        if (su > .001) {
+          const sn = ctx.createRadialGradient(W * .5, H * .17, 0, W * .5, H * .17, H * .46);
+          sn.addColorStop(0, `rgba(255,240,206,${(.62 * su).toFixed(3)})`);
+          sn.addColorStop(.35, `rgba(255,214,160,${(.22 * su).toFixed(3)})`);
+          sn.addColorStop(1, 'rgba(255,214,160,0)');
+          ctx.fillStyle = sn; ctx.fillRect(0, 0, W, H);
+        }
+      }
+      if (!shapes || alpha <= .001) return;
+      if (!flew && T > 7.7) {
+        flew = true;
+        puffs.filter(P => !P.fog && P.z > 5.5).slice(0, 6).forEach((P, i) => { spawn(P, false, true); P.fog = false; P.k = rnd(1.3, 1.8); P.z = 6.4 + i * .32; });
+      }
+      const F = H * .95, cx = W / 2 + Math.sin(T * .09) * W * .012, cy = H * .5 + Math.sin(T * .07 + 1) * H * .008;
+      puffs.forEach(P => { if (P.dead) return; P.z -= speed * dT; P.x += P.d * dT; if (P.z < .22) { if (T < 11.8) spawn(P, true, false, true); else P.dead = true; } });
+      puffs.filter(P => !P.dead).sort((p, q) => q.z - p.z).forEach(P => {
+        const sh = P.fog ? FOG : shapes[P.s], w = P.k * F / P.z * 1.1, h = w * sh.height / sh.width;
+        const a = alpha * sm(8, 5.6, P.z) * sm(.22, .9, P.z) * (P.fog ? .32 : .97);
+        if (a < .004 || w > W * 12) return;
+        ctx.globalAlpha = a; ctx.drawImage(sh, cx + P.x / P.z * F - w / 2, cy + P.y / P.z * F - h * .6, w, h);
+      });
+    }
+
+    // Gentle ambient synth pad & wind during cloud flight + optional speechSynthesis
+    let ac = null, master, mus, wind, padIn, padT = 0, nextChord = 0, ci = 0, useAc = false;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const CH = [[50, 57, 61, 64, 69], [47, 54, 57, 62, 66], [43, 50, 54, 59, 62], [45, 52, 57, 61, 64]];
+    function audio() {
+      if (ac || !AC) return ac;
+      try { ac = new AC({ latencyHint: 'playback' }); } catch (_) { return null; }
+      master = ac.createGain(); master.gain.value = .85; master.connect(ac.destination);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+      padIn = ac.createGain(); mus = ac.createGain(); mus.gain.value = 0;
+      padIn.connect(lp); lp.connect(mus); mus.connect(master);
+      const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); let b = 0;
+      for (let i = 0; i < nd.length; i++) { b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = b * 3; }
+      const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 650;
+      wind = ac.createGain(); wind.gain.value = 0; ns.connect(bp); bp.connect(wind); wind.connect(master); ns.start();
+      return ac;
+    }
+    function pad() {
+      if (!ac) return;
+      if (nextChord < ac.currentTime) nextChord = ac.currentTime + .05;
+      while (nextChord < ac.currentTime + 3) {
+        CH[ci % 4].forEach((m, i) => [-5, 5].forEach(dt => {
+          const o = ac.createOscillator(), gg = ac.createGain();
+          o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(m); o.detune.value = dt;
+          const v = i ? .012 : .024;
+          gg.gain.setValueAtTime(0, nextChord); gg.gain.linearRampToValueAtTime(v, nextChord + 2.2);
+          gg.gain.setValueAtTime(v, nextChord + 5.5); gg.gain.linearRampToValueAtTime(0, nextChord + 8.2);
+          o.connect(gg); gg.connect(padIn); o.start(nextChord); o.stop(nextChord + 8.4);
+        }));
+        nextChord += 6.5; ci++;
+      }
+    }
+    const ramp = (p, v, at, dur) => { if (!p) return; p.cancelScheduledValues(at); p.setValueAtTime(p.value, at); p.linearRampToValueAtTime(v, at + dur); };
+    const synth = 'speechSynthesis' in window ? speechSynthesis : null;
+    const pickVoice = () => {
+      const v = synth ? synth.getVoices().filter(x => /^en/i.test(x.lang)) : [];
+      return v.find(x => /Google UK English Male|Ravi|Guy|Ryan|Daniel/i.test(x.name)) || v.find(x => /en-(IN|GB)/i.test(x.lang)) || v[0] || null;
+    };
+    if (synth) synth.getVoices();
+    const sayText = txt => {
+      if (!synth) return;
+      try {
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(txt.replace(/\*/g, ''));
+        const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+        u.rate = Math.min(1.8, 1.02 * rate);
+        synth.speak(u);
+      } catch (_) {}
+    };
+
+    let root = null, cv = null, orbEl = null, hazeEl = null, spEl = null, rings = [];
+    let orb = null, on = false, paused = false, rate = 1, tNow = 0, lastReal = 0, started = false, raf = 0;
+    let cards = [], activeStep = -1, spokeIntro = false, spokeCloud = false, org = [innerWidth - 200, 40];
+
+    function build() {
+      root = document.createElement('div'); root.className = 'tr'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'A guided tour of Manthan’s portfolio');
+      root.innerHTML = `<canvas class="tr-sky" aria-hidden="true"></canvas><div class="tr-veil" aria-hidden="true"></div><div class="tr-vig" aria-hidden="true"></div><div class="tr-low" aria-hidden="true"></div><div class="tr-spot" aria-hidden="true"></div><div class="tr-haze" aria-hidden="true"></div><div class="tr-orb" aria-hidden="true"><u></u><b></b><b></b><i></i></div>
+        <div class="tr-ctl"><button type="button" class="tr-pp" aria-label="Pause"><svg class="pa" viewBox="0 0 14 14"><rect x="2.5" y="1.5" width="3.2" height="11" rx="1"/><rect x="8.3" y="1.5" width="3.2" height="11" rx="1"/></svg><svg class="pl" viewBox="0 0 14 14"><path d="M3.5 1.8v10.4c0 .6.7 1 1.2.7l8-5.2a.8.8 0 0 0 0-1.4l-8-5.2c-.5-.3-1.2.1-1.2.7z"/></svg></button><button type="button" class="tr-rate" aria-label="Playback speed">1×</button><span class="tr-bar" role="slider" aria-label="Jump to a part of the tour" tabindex="-1"><i></i></span><button type="button" class="tr-skip" aria-label="Skip to the next part"><svg viewBox="0 0 14 14"><path d="M2 2.2v9.6c0 .5.6.8 1 .5L9 7.6a.7.7 0 0 0 0-1.2L3 1.7c-.4-.3-1 0-1 .5z"/><rect x="10" y="2" width="2.2" height="10" rx="1"/></svg></button><button type="button" class="tr-x">End tour</button></div>
+        <div class="tr-end"><p>Thanks for taking the tour.</p><span class="tr-s">Let’s ship something nobody rage quits.</span><div><a class="go" href="mailto:manthansawant2007@gmail.com">Say hi</a><button type="button" class="tr-own">Back home</button></div></div>`;
+      document.body.appendChild(root);
+      spEl = $('.tr-spot', root); hazeEl = $('.tr-haze', root); orbEl = $('.tr-orb', root); rings = $$('b', orbEl); cv = $('.tr-sky', root);
+      glInit(); sizeCv();
+      $('.tr-pp', root).addEventListener('click', e => { e.stopPropagation(); pause(); });
+      $('.tr-x', root).addEventListener('click', e => { e.stopPropagation(); end(); });
+      $('.tr-rate', root).addEventListener('click', e => { e.stopPropagation(); rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; $('.tr-rate', root).textContent = (rate === 1.5 ? '1.5' : rate) + '×'; });
+      $('.tr-skip', root).addEventListener('click', e => { e.stopPropagation(); const n = CHAPS.find(c => c > tNow + .5); seek(n == null ? END - .05 : n); });
+      const bar = $('.tr-bar', root);
+      bar.innerHTML += CHAPS.slice(1).map(c => `<b style="left:${(c / END * 100).toFixed(2)}%"></b>`).join('');
+      bar.addEventListener('click', e => { e.stopPropagation(); const r = bar.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width) * END); });
+      $('.tr-own', root).addEventListener('click', e => { e.stopPropagation(); end(); goTo(0); });
+      root.addEventListener('click', () => { if (on && !root.classList.contains('done')) pause(); });
+    }
+
+    function pause() {
+      if (!on) return;
+      paused = !paused; root.classList.toggle('paused', paused);
+      $('.tr-pp', root).setAttribute('aria-label', paused ? 'Play' : 'Pause');
+      if (useAc) paused ? ac.suspend() : ac.resume();
+      if (synth) paused ? synth.pause() : synth.resume();
+    }
+    function lockPage(lock) {
+      if (lock) { unfocus && focusId && unfocus(); lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('touring'); }
+      else { document.documentElement.classList.remove('touring'); document.documentElement.style.overflow = ''; lenis && lenis.start(); }
+    }
+    const placeOn = id => {
+      $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === id));
+      if (id && SPOT[id]) { tour.cam = focusCam(id); tour.spot = SPOT[id]; tour.lit = true; tour.rate = reduce ? 99 : 1.5; }
+      else { tour.lit = false; tour.spot = null; }
+    };
+    function seek(t) {
+      t = clamp(t, 0, END - .05);
+      if (synth) synth.cancel();
+      cards.forEach(c => c.el.remove()); cards = []; activeStep = -1;
+      if (t < INTRO_END) { placeOn(null); goTo(0); }
+      if (t < 7.7) { flew = false; puffs.forEach(P => spawn(P, false, false, true)); }
+      if (t < END) root.classList.remove('done');
+      tNow = t; spokeIntro = t > 1.4; spokeCloud = t > 3.5;
+      paused && pause();
+    }
+
+    function orbTick(T, dt) {
+      if (!orb || !orbEl) return;
+      const W = innerWidth, H = innerHeight, C = [W / 2, H * .38], k = r => 1 - Math.exp(-dt * r);
+      const speaking = cards.some(c => !c.out && T >= c.C.t && T <= c.C.out - .2);
+      const a = started && !paused && speaking ? .55 + Math.sin(T * 7) * .25 : 0;
+      orb.amp += (a - orb.amp) * k(a > orb.amp ? 18 : 6);
+      let x, y, s, op = 1, b = 0;
+      if (T < INTRO_END || !started) {
+        const q = sm(7.6, 10.2, T);
+        x = C[0]; y = C[1] + (H * .17 - C[1]) * q; s = 1 + q * 1.8; b = q * 30; op = 1 - sm(8.6, 10.2, T);
+        const g = clamp((performance.now() / 1000 - orb.t0) / 1.4);
+        if (g < 1) {
+          const u = eio(g), P0 = orb.from, P1 = [P0[0] + (x - P0[0]) * .2, P0[1] + (y - P0[1]) * .95], v = 1 - u;
+          x = v * v * P0[0] + 2 * v * u * P1[0] + u * u * x;
+          y = v * v * P0[1] + 2 * v * u * P1[1] + u * u * y;
+          s = orb.s0 + (s - orb.s0) * eio(clamp(g * 1.12 - .06));
+        } else s *= 1 + Math.sin(performance.now() / 1000 * 1.25) * .01;
+        orb.x = x; orb.y = y; orb.s = s; orb.rest = op < .02;
+      } else {
+        if (T < END - .6) {
+          const c = cards.find(c => c.C.pos !== 'mid' && !c.out && T >= c.C.t - .1);
+          const l = c && $('.tr-l', c.el).getBoundingClientRect();
+          orb.tx = Math.min(72, Math.max(24, W * .05)) + 10;
+          if (l && l.height) orb.ty = l.top + l.height / 2; else if (!orb.ty0) orb.ty = H - 70;
+          orb.ty0 = 1;
+          const near = !!c;
+          orb.op = (orb.op || 0) + ((near ? 1 : 0) - (orb.op || 0)) * k(near ? 6 : 5);
+          s = .18; op = orb.op;
+        } else {
+          const h = $('.tr-end p', root), r = h && h.getBoundingClientRect();
+          orb.tx = W / 2; orb.ty = r && r.height ? r.top - 52 : H / 2 - 120;
+          s = .46; orb.slow = true;
+        }
+        if (orb.rest) { orb.x = orb.tx; orb.y = orb.ty; orb.s = s; orb.rest = false; }
+        const kr = orb.slow ? 2.2 : 4.5; orb.slow = false;
+        orb.x += (orb.tx - orb.x) * k(kr); orb.y += (orb.ty - orb.y) * k(kr); orb.s += (s - orb.s) * k(kr * .9);
+        x = orb.x; y = orb.y; s = orb.s;
+      }
+      orb.ph = (orb.ph + dt * (.35 + orb.amp * 1.1)) % 1; orb.rot += dt * orb.amp * 150;
+      const sc = s * (1 + orb.amp * (s < .5 ? .28 : .1));
+      orbEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      orbEl.style.opacity = op.toFixed(3);
+      orbEl.style.filter = b > .4 ? `blur(${(b / sc).toFixed(1)}px)` : '';
+      orbEl.style.setProperty('--rot', orb.rot.toFixed(1) + 'deg');
+      orbEl.style.setProperty('--glow', (.5 + orb.amp * .5).toFixed(3));
+      rings.forEach((r, i) => {
+        const p = (orb.ph + i * .5) % 1;
+        r.style.transform = `scale(${(1 + p * .75).toFixed(3)})`;
+        r.style.opacity = ((1 - p) * Math.min(1, orb.amp * 1.6) * .6 * (s > .5 ? 1 : 0)).toFixed(3);
+      });
+    }
+
+    function tick() {
+      raf = requestAnimationFrame(tick);
+      const now = performance.now() / 1000;
+      const dt = lastReal ? Math.min(.1, now - lastReal) : .016;
+      lastReal = now;
+      if (started && !paused) tNow = Math.min(END, tNow + dt * rate);
+      const T = tNow;
+
+      // Intro blur haze & cloud flight canvas (0..13.4s)
+      const hazeOp = T < 7.6 ? sm(0, .9, T) : 1 - sm(7.6, 10.6, T);
+      hazeEl.style.opacity = hazeOp.toFixed(3);
+      const skyOp = sm(7.4, 9.2, T) * (1 - sm(12.2, INTRO_END, T));
+      cv.style.opacity = skyOp.toFixed(3);
+      if (skyOp > .005) {
+        const spd = 1.6 + sm(7.7, 11.5, T) * 3.8;
+        drawSky(T, paused ? 0 : spd, dt, sm(7.4, 9.2, T), sm(7.6, 9.4, T));
+      }
+      if (useAc && ac) {
+        pad();
+        const wWant = T > 7.4 && T < 12.8 ? .14 * skyOp : 0;
+        wind.gain.setTargetAtTime(wWant, ac.currentTime, .25);
+      }
+
+      // Intro narration
+      if (started && !paused) {
+        if (!spokeIntro && T >= 1.4) { spokeIntro = true; sayText('Welcome to the world of Manthan.'); }
+        if (!spokeCloud && T >= 3.5) { spokeCloud = true; sayText('I’m your commentator for today. Let’s fly in.'); }
+      }
+
+      // Active walkthrough step
+      if (T >= INTRO_END && T < END) {
+        const si = STEPS.findIndex(s => T >= s.t && T <= s.end + .25);
+        if (si !== activeStep && si >= 0) {
+          activeStep = si;
+          const s = STEPS[si];
+          root.classList.toggle('lite', s.kind === 'map' || s.kind === 'pg');
+          root.classList.add('low');
+          if (s.go) { placeOn(null); s.go(); spEl.style.opacity = 0; }
+          else if (s.place !== undefined) { placeOn(s.place); spEl.style.opacity = 0; }
+          else if (s.walk !== undefined) { placeOn(null); walkTo(s.walk); spEl.style.opacity = 0; }
+          else if (s.y) {
+            placeOn(null);
+            const y = s.y();
+            if (y != null) goTo(Math.max(0, y), Math.min(2.2, .9 + Math.abs(y - Y()) / 2600));
+            if (s.spot) {
+              setTimeout(() => {
+                if (!on || activeStep !== si) return;
+                const el = $(s.spot), r = el && el.getBoundingClientRect();
+                if (r && r.width) {
+                  spEl.style.setProperty('--sx', (r.left + r.width / 2) + 'px');
+                  spEl.style.setProperty('--sy', (r.top + r.height / 2) + 'px');
+                  spEl.style.setProperty('--rx', Math.max(180, r.width * .72) + 'px');
+                  spEl.style.setProperty('--ry', Math.max(110, r.height * .95) + 'px');
+                  spEl.style.opacity = 1;
+                }
+              }, 750);
+            } else spEl.style.opacity = 0;
+          }
+          if (!paused) sayText(s.say || s.t);
+        }
+      } else if (T < INTRO_END) {
+        root.classList.remove('low', 'lite');
+        spEl.style.opacity = 0;
+      }
+
+      // Captions spawn + word-by-word reveal
+      CARDS.forEach(C => {
+        if (T >= C.t - .2 && T <= C.out && !cards.some(c => c.C === C)) cards.push(mkCard(C));
+      });
+      cards.forEach(c => {
+        c.ws.forEach(([w, at]) => { if (T >= at && !w.classList.contains('on')) w.classList.add('on'); });
+        if (T > c.C.out && !c.out) { c.out = true; c.el.classList.add('out'); setTimeout(() => c.el.remove(), 950); }
+      });
+      cards = cards.filter(c => c.el.isConnected);
+
+      // End card
+      if (T >= END - .25 && !root.classList.contains('done')) {
+        root.classList.add('done'); root.classList.remove('low'); spEl.style.opacity = 0;
+        if (useAc && ac) ramp(mus.gain, .26, ac.currentTime, 2);
+      }
+
+      const barFill = $('.tr-bar i', root);
+      if (barFill) barFill.style.transform = `scaleX(${clamp(T / END).toFixed(4)})`;
+      orbTick(T, dt);
+    }
+
+    async function begin() {
+      if (on) return end();
+      const br = ($('.np-i', btn) || btn).getBoundingClientRect(), fromBtn = br.width > 0;
+      if (fromBtn) org = [br.left + br.width / 2, br.top + br.height / 2];
+      const st = fromBtn ? { x: org[0], y: org[1], s: br.width / 120 } : { x: innerWidth / 2, y: innerHeight * .38, s: .3 };
+      on = true; lockPage(true); tour.e = 0;
+      if (!root) build();
+      root.classList.remove('closing', 'done', 'paused', 'low', 'lite');
+      root.classList.add('live', 'in');
+      hazeEl.style.opacity = 0; cv.style.opacity = 0; spEl.style.opacity = 0;
+      orb = { from: [st.x, st.y], s0: st.s, x: st.x, y: st.y, s: st.s, t0: performance.now() / 1000, amp: 0, ph: 0, rot: 0, rest: true, op: 0 };
+      setTimeout(() => { if (on) btn.hidden = true; }, 420);
+      audio();
+      if (ac) { try { await ac.resume(); } catch (_) {} }
+      useAc = !!(ac && ac.state === 'running');
+      if (useAc) ramp(mus.gain, .18, ac.currentTime, 2.5);
+      tNow = 0; activeStep = -1; spokeIntro = false; spokeCloud = false; started = true;
+      lastReal = performance.now() / 1000;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    }
+
+    function end() {
+      if (!on) return;
+      on = false; started = false; cancelAnimationFrame(raf);
+      if (synth) synth.cancel();
+      if (ac) { ramp(mus.gain, 0, ac.currentTime, .8); ramp(wind.gain, 0, ac.currentTime, .4); }
+      root.classList.remove('live'); root.classList.add('closing');
+      rings.forEach(r => { r.style.opacity = 0; });
+      const tf = orbEl.style.transform;
+      orbEl.animate([{ transform: tf, opacity: +orbEl.style.opacity || 0, filter: 'blur(0px)' }, { transform: tf + ' scale(.82)', opacity: 0, filter: 'blur(6px)' }], { duration: 800, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      $$('.pin', scene).forEach(b => b.classList.remove('on'));
+      tour.cam = null; tour.lit = false; tour.spot = null; tour.e = null; tour.back = true;
+      lockPage(false);
+      setTimeout(() => { if (on) return; btn.hidden = false; btn.classList.add('arrive'); setTimeout(() => btn.classList.remove('arrive'), 900); }, 450);
+      setTimeout(() => { if (on || !root) return; cards.forEach(c => c.el.remove()); cards = []; root.remove(); root = null; orb = null; ctx = null; ac && ac.suspend(); }, 1050);
+    }
+
+    btn.addEventListener('click', begin);
+    addEventListener('resize', sizeCv);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && on) end(); });
+    addEventListener('pagehide', end);
+  })();
   stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / vw * 2 - 1; ptr.y = e.clientY / vh * 2 - 1; } });
   stage.addEventListener('click', e => { if (focusId && !e.target.closest('.hot, .pin, .sheet, .places')) unfocus(); });
   // phones: the portrait painting gets its own place pins, pinned to the buildings in it
