@@ -208,7 +208,7 @@ void main() {
         glReady = true; sizeGL(); glKey = ''; drawGL(lastDraw[0], lastDraw[1], lastDraw[2], .016); glc.classList.add('on');
         requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('gl')));
         // the night painting loads once it is wanted (or a few seconds after the day one)
-        const wantN = () => { if (nightLoad) return; nightLoad = load('/images/hero-manthan-anime-night.webp', 2, true).then(() => { nightReady = true; glc.classList.add('nt'); if (glReady && !mobile) { glKey = ''; drawGL(lastDraw[0], lastDraw[1], lastDraw[2], .016); } }).catch(() => {}); };
+        const wantN = () => { if (nightLoad) return; nightLoad = load('/images/hero-manthan-anime-night.jpg', 2, true).then(() => { nightReady = true; glc.classList.add('nt'); if (glReady && !mobile) { glKey = ''; drawGL(lastDraw[0], lastDraw[1], lastDraw[2], .016); } }).catch(() => {}); };
         if (document.documentElement.dataset.theme === 'dark') wantN(); else setTimeout(() => (window.requestIdleCallback || (f => f()))(wantN, { timeout: 4000 }), 8000); addEventListener('themechange', () => { wantN(); if (glReady && !mobile) { glKey = ''; drawGL(lastDraw[0], lastDraw[1], lastDraw[2], .016); } }); })
         .catch(() => { gl = null; });
     } catch (err) { console.warn('plate shader', err); gl = null; }

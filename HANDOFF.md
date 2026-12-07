@@ -335,3 +335,10 @@
   - **Oversized/unstyled icons in `#lastlook`:** `.ll-ic`, `.ll-app`, `@keyframes icring`, and `@keyframes icbob` were missing from `css/styles.css`. Added exact sizing (`0.9em`/`0.92em` inline) + radar pulse & bobbing animations, and replaced `images/yaari-icon.png` with `YatriSync/assets/icon.png` (full-bleed square app icon).
   - **Desktop Night-mode hero redraw:** Updated `wantN()` in `js/app.js` to trigger `glKey = ''; drawGL(...)` immediately once `hero-manthan-anime-night.webp` finishes loading so Dark Mode switches instantaneously on desktop.
   - Bumped stylesheet cache-buster in `index.html` to `?v=4`.
+
+## Entry 28 — Wired Uploaded Desktop Night, Mobile Day, and Mobile Night Hero Images
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Saved uploaded `hero-manthan-anime-night.jpg` (`images/`), `phone-day.jpg` (`v2/h/`), and `phone-night.jpg` (`v2/h/`).
+  - Updated `index.html`, `css/styles.css` (`?v=5`), and `js/app.js` to serve all three uploaded images.

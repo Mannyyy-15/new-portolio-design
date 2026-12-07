@@ -102,10 +102,10 @@ p, li, figcaption, blockquote, small, dd { text-wrap: pretty; }
 .pmir.b { left: 0; right: 0; top: 100%; height: 100%; transform: scaleY(-1); background-image: linear-gradient(0deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-day.webp"); }
 .pmir.l { top: 0; bottom: 0; right: 100%; width: 100%; transform: scaleX(-1); background-image: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-day.webp"); }
 .pmir.r { top: 0; bottom: 0; left: 100%; width: 100%; transform: scaleX(-1); background-image: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-day.webp"); }
-:root[data-theme="dark"] .pmir.t { background-image: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.webp"); }
-:root[data-theme="dark"] .pmir.b { background-image: linear-gradient(0deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.webp"); }
-:root[data-theme="dark"] .pmir.l { background-image: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.webp"); }
-:root[data-theme="dark"] .pmir.r { background-image: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.webp"); }
+:root[data-theme="dark"] .pmir.t { background-image: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.jpg"); }
+:root[data-theme="dark"] .pmir.b { background-image: linear-gradient(0deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.jpg"); }
+:root[data-theme="dark"] .pmir.l { background-image: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.jpg"); }
+:root[data-theme="dark"] .pmir.r { background-image: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.35) 10%), url("/images/hero-manthan-anime-night.jpg"); }
 .pmir { background-size: 100% 100%, 100% 100%; background-repeat: no-repeat; }
 .scene.gl .pmir { visibility: hidden; }
 .gl-plate.on { opacity: 1; }
@@ -114,7 +114,7 @@ p, li, figcaption, blockquote, small, dd { text-wrap: pretty; }
 @media (max-width: 859px) { .gl-plate { display: none; } }
 .scene.focusing .plate { filter: saturate(.55) brightness(.86) contrast(.94); }
 .ly .plate { transition: filter .9s var(--ease); }
-@media (min-width: 860px) { :root[data-theme="dark"] .ly .plate { content: url("/images/hero-manthan-anime-night.webp"); } }
+@media (min-width: 860px) { :root[data-theme="dark"] .ly .plate { content: url("/images/hero-manthan-anime-night.jpg"); } }
 :root[data-theme="dark"] .scene.focusing .plate { filter: brightness(.7) saturate(.55); }
 /* a soft dark gradient behind the headline so white type reads on the bright clouds (desktop only); it sits in the scene, under the pins */
 .hero-scrim { display: none; }
@@ -2494,10 +2494,10 @@ html:root .cs .cs-bar button.cs-close { width: 48px; height: 48px; padding: 0 !i
 .ph-hero { display: none; }
 @media (max-width: 859px) {
   /* the painting itself, edge to edge, no colour laid over it; it is pinned a little right of centre so the buildings on that side stay in view */
-  .ph-hero { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url("/v2/h/phone-day.webp") 65% 100% / cover no-repeat; }
+  .ph-hero { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url("/v2/h/phone-day.jpg") 65% 100% / cover no-repeat; }
   .stage .cam { display: none !important; }
   .stage::before { display: none !important; }
-  :root[data-theme="dark"] .ph-hero { background-image: url("/v2/h/phone-night.webp"); }
+  :root[data-theme="dark"] .ph-hero { background-image: url("/v2/h/phone-night.jpg"); }
   .ph-hero::after { content: ""; position: absolute; inset: 0 0 auto; height: 58%; background: linear-gradient(180deg, rgba(12, 22, 44, .62) 0%, rgba(12, 22, 44, .38) 55%, transparent 100%); }
   .stage .hero-copy .sub { font-size: 16px; line-height: 1.45; text-shadow: 0 1px 10px rgba(8, 16, 34, .55); max-width: 30ch; }
 }
