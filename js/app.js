@@ -355,11 +355,11 @@ void main() {
     // the work
     { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'These are the builds. Real products for real businesses — CRMs, offline-first POS, and 3D luxury storefronts.' },
     { y: () => secY('#brand', .35), k: 'Client sites', t: 'Stores, hospitality brands and side quests, all live in production.' },
-    // flagship app: YAARI (same emotional beat as LastLook!)
-    { y: () => secY('#lastlook', 0), spot: '#lastlook h2', k: 'YAARI', t: 'And then, there’s the app he built for his own rides.' },
-    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Why YAARI', t: 'Group rides kept splitting up after one missed turn. So he built YAARI — FindMy, but for convoy rides.' },
-    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every hat', t: 'He wore every hat. Rider, system architect, React and Leaflet map UI, Firebase telemetry, and the Android APK.' },
-    { y: () => secY('.ll-stats', 0) - vh * .35, spot: '.ll-stats', k: 'In action', t: 'Six-character join codes, a ninety-second separation forecast, and live convoy signals so nobody gets left behind.' },
+    // flagship app: YAARI / YatriSync case study
+    { y: () => secY('#lastlook', 0), spot: '#lastlook h2', k: 'YatriSync', t: 'Next: a real case study. The app he built for his own group rides.' },
+    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'The problem', t: 'The problem was simple: one wrong turn and the convoy split. So he built YAARI — live convoy sync for group rides.' },
+    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'How I built it', t: 'He wore every hat — rider, architect, map UI, routing, real-time sync, and the Android build.' },
+    { y: () => secY('.ll-stats', 0) - vh * .35, spot: '.ll-stats', k: 'The result', t: 'A 6-character join code, 90-second separation forecast, and live convoy alerts — built to keep the group together.' },
     // stack & process
     { y: () => secY('#stackTrack', .7), k: 'The loadout', t: 'His loadout: React, Next.js, TypeScript, Node, and Shopify Hydrogen — built for ninety-nine-plus Core Web Vitals.' },
     { y: () => secY('#process', 0) + vh * .1, k: 'The replay', t: 'Before he writes a line of code, he watches the replay — scope the data, then ship in clean slices.' },
