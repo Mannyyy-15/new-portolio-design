@@ -1395,13 +1395,29 @@ void main() {
     el.style.left = (x - CW / 2) + 'px'; el.style.top = (BD / 2 - CH) + 'px';
     el.setAttribute('aria-label', `${w.name}, open case study`);
     const [kind, main, sub] = w.face;
-    el.innerHTML = `<div class="wk-top">${w.logo ? `<img class="wk-logo" src="${img(w.logo)}" alt="">` : `<span class="wk-ic"><svg viewBox="0 0 24 24">${ICONS[w.icon]}</svg></span>`}<span class="wk-tag">${String(i + 1).padStart(2, '0')}</span></div>
-      <div><p class="wk-hand" style="margin:0 0 8px">${w.name}</p><div class="wk-${kind}">${main}</div><p class="wk-sub" style="margin-bottom:0">${sub}</p></div>${wkBack(w)}`;
+    el.classList.add('wk-trophy');
+    el.innerHTML = `<div class="bd-trophy">
+      <div class="bd-orb"><span class="bd-num">${String(i + 1).padStart(2, '0')}</span>
+        <svg class="bd-seams" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="50,33 65,44 59,62 41,62 35,44" fill="rgba(110,62,4,.28)" stroke="rgba(255,244,190,.65)" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M50 33V12M65 44l20-8M59 62l13 18M41 62L28 80M35 44L15 36" stroke="rgba(255,244,190,.55)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M22 22c10-8 24-12 38-10" stroke="rgba(255,255,255,.55)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="bd-neck" aria-hidden="true"></div>
+      <div class="bd-base">
+        <div class="bd-plaque">
+          <span class="bd-co">${w.co.split(' · ')[0]}</span>
+          <b class="bd-title">${w.name}</b>
+          <em class="bd-stat">${main} · ${sub}</em>
+        </div>
+      </div>
+    </div>${wkBack(w)}`;
     box3.appendChild(el);
     return { el, w, i, x, z: SUNK };
   });
   face('wall-o', BD, BH, BW, BD / 2, 0, 'rotateZ(-90deg) rotateX(-90deg)');
-  face('wall-o', BW, BH, BW / 2, BD, 0, 'rotateX(-90deg)', '<span class="brand">Things I designed</span>');
+  face('wall-o', BW, BH, BW / 2, BD, 0, 'rotateX(-90deg)', '<span class="brand">Trophy Cabinet</span>');
   const stand = z => `translate3d(0px, 0px, ${z}px) rotateZ(-90deg) rotateX(-90deg) rotateY(0deg)`;
   const faced = k => `translate3d(${(BW / 2 - k.x).toFixed(1)}px, ${BD * .95}px, 210px) rotateZ(${-VIEW_Z}deg) rotateX(${-VIEW_X}deg) rotateY(0deg)`;
   // a card sunk into the box is clipped at the box floor, so nothing ever pokes out underneath

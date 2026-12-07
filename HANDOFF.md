@@ -349,3 +349,12 @@
 - **Changes Made:**
   - Saved uploaded `hero-manthan-anime-day.jpg` into `images/` and updated `index.html` (`?v=6`), `css/styles.css`, and `js/app.js`.
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 30 — Redesigned 3D Selected Work Cards into Golden Ballon d'Or Trophies
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Transformed `.wk` items inside `#box3` (`js/app.js`) into 3D golden **Ballon d'Or** football trophies (`.wk-trophy` / `.bd-trophy`), featuring a faceted golden football sphere (`.bd-orb` + SVG seams), metallic neck (`.bd-neck`), dark obsidian pedestal (`.bd-base`), and engraved gold plaque (`.bd-plaque` with project name, company, and key metric).
+  - Updated `#box3` front label to `"Trophy Cabinet"`.
+  - Preserved all 3D box-open animations, hover stat overlays, keyboard/pointer picking, and full-screen interactive case studies.
+  - Bumped stylesheet cache-buster in `index.html` to `?v=7` and verified `node --check js/app.js` passes.
