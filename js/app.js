@@ -1469,8 +1469,8 @@ void main() {
 
     const scene3 = new T.Scene();
     const cam3 = new T.PerspectiveCamera(34, 1, 0.1, 60);
-    cam3.position.set(0, 1.55, 8.2);
-    cam3.lookAt(0, 0.35, 0);
+    cam3.position.set(0, 1.5, 8.8);
+    cam3.lookAt(0, 0.42, 0);
 
     // Neutral studio lighting so studio.hdr + ballondor.glb keep their authentic original colors (no oversaturation)
     scene3.add(new T.AmbientLight(0xFFFFFF, 0.28));
@@ -1488,8 +1488,9 @@ void main() {
       } catch (_) {}
     }
 
-    // Trophy Rack / Display Cabinet group
+    // Trophy Rack / Display Cabinet group (lowered slightly so top canopy clears the section subtitle)
     const rack = new T.Group();
+    rack.position.y = -0.22;
     scene3.add(rack);
 
     const woodMat = new T.MeshStandardMaterial({ color: 0x1A1822, metalness: 0.25, roughness: 0.42 });

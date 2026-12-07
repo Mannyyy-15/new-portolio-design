@@ -384,3 +384,11 @@
   - Removed oversaturated orange/blue point & directional lights and reset `toneMappingExposure` to `1.0` so `studio.hdr` + `ballondor.glb` render with their authentic champagne-gold & dark-crystal colors.
   - Generated high-DPI `CanvasTexture` engraved brass plaques (`512×144`) on every trophy pedestal displaying each project's index, company, title (`PieCraft CRM`, `Irani Shawarma POS`, `Avirena Jewels`, `Mumbai Bazar`), and key metric.
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 34 — Fixed Trophy Rack Vertical Framing & Subtitle Copy
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Updated `#work` subtitle in `index.html` from `"Pick a card from the box"` to `"Pick a trophy from the rack"`.
+  - Lowered `rack.position.y = -0.22` and pulled `cam3` to `(0, 1.5, 8.8)` in `js/app.js` so the top canopy of the 3D Trophy Rack never overlaps the subtitle text.
+  - Verified `node --check js/app.js` passes and pushed to `main`.
