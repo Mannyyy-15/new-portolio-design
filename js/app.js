@@ -1465,19 +1465,17 @@ void main() {
     } catch (_) { boxStage.classList.remove('rack3d'); cv.remove(); tip.remove(); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.0;
 
     const scene3 = new T.Scene();
     const cam3 = new T.PerspectiveCamera(34, 1, 0.1, 60);
     cam3.position.set(0, 1.55, 8.2);
     cam3.lookAt(0, 0.35, 0);
 
-    // Studio 3-point + warm cabinet lighting
-    scene3.add(new T.AmbientLight(0xFFF6E5, 0.9));
-    const keyL = new T.DirectionalLight(0xFFE7B3, 2.4); keyL.position.set(4, 7, 6); scene3.add(keyL);
-    const rimL = new T.DirectionalLight(0x88B8FF, 1.3); rimL.position.set(-5, 4, -4); scene3.add(rimL);
-    const warmL = new T.PointLight(0xFFBA42, 2.0, 16); warmL.position.set(0, 2.6, 2.2); scene3.add(warmL);
-    const underL = new T.PointLight(0xFFD57A, 1.0, 12); underL.position.set(0, -0.4, 3.2); scene3.add(underL);
+    // Neutral studio lighting so studio.hdr + ballondor.glb keep their authentic original colors (no oversaturation)
+    scene3.add(new T.AmbientLight(0xFFFFFF, 0.28));
+    const keyL = new T.DirectionalLight(0xFFFFFF, 0.65); keyL.position.set(4, 7, 6); scene3.add(keyL);
+    const rimL = new T.DirectionalLight(0xFFFFFF, 0.35); rimL.position.set(-5, 4, -4); scene3.add(rimL);
 
     // Load studio HDRI environment map for authentic metallic gold reflections
     if (RGBELoader) {
@@ -1525,13 +1523,30 @@ void main() {
       const xPos = (i - (WORK.length - 1) / 2) * Math.min(1.6, 5.6 / Math.max(1, WORK.length - 1));
       grp.position.set(xPos, -0.47, 0.12);
 
-      // Pedestal + gold nameplate
-      const plinth = new T.Mesh(new T.BoxGeometry(0.96, 0.26, 0.82), baseMat);
-      plinth.position.y = 0.13; grp.add(plinth);
-      const plinthTop = new T.Mesh(new T.BoxGeometry(0.76, 0.08, 0.66), goldDarkMat);
-      plinthTop.position.y = 0.30; grp.add(plinthTop);
-      const plaque = new T.Mesh(new T.BoxGeometry(0.68, 0.13, 0.03), brassMat);
-      plaque.position.set(0, 0.13, 0.415); grp.add(plaque);
+      // Pedestal + engraved gold nameplate (CanvasTexture)
+      const plinth = new T.Mesh(new T.BoxGeometry(1.06, 0.28, 0.84), baseMat);
+      plinth.position.y = 0.14; grp.add(plinth);
+      const plinthTop = new T.Mesh(new T.BoxGeometry(0.84, 0.06, 0.68), goldDarkMat);
+      plinthTop.position.y = 0.31; grp.add(plinthTop);
+
+      const pCv = document.createElement('canvas'); pCv.width = 512; pCv.height = 144;
+      const px = pCv.getContext('2d');
+      const pg = px.createLinearGradient(0, 0, 512, 144);
+      pg.addColorStop(0, '#E8C97A'); pg.addColorStop(0.5, '#F5DF9D'); pg.addColorStop(1, '#C59B42');
+      px.fillStyle = pg; px.fillRect(0, 0, 512, 144);
+      px.strokeStyle = 'rgba(72, 48, 8, 0.55)'; px.lineWidth = 6; px.strokeRect(8, 8, 496, 128);
+      px.fillStyle = '#2B1D04'; px.textAlign = 'center';
+      px.font = '700 22px "Bricolage Grotesque", sans-serif';
+      px.fillText(`${String(i + 1).padStart(2, '0')} · ${w.co.split(' · ')[0].toUpperCase()}`, 256, 46);
+      px.font = '800 38px "Bricolage Grotesque", sans-serif';
+      px.fillText(w.name, 256, 94);
+      px.font = '600 18px "Geist", sans-serif';
+      px.fillStyle = 'rgba(43, 29, 4, 0.78)';
+      px.fillText(w.face[1] + ' · ' + w.face[2], 256, 124);
+      const pTex = new T.CanvasTexture(pCv); pTex.colorSpace = T.SRGBColorSpace; pTex.anisotropy = 8;
+      const plaqueMat = new T.MeshStandardMaterial({ map: pTex, metalness: 0.35, roughness: 0.38 });
+      const plaque = new T.Mesh(new T.BoxGeometry(0.92, 0.22, 0.03), plaqueMat);
+      plaque.position.set(0, 0.14, 0.425); grp.add(plaque);
 
       // Model holder (starts with instant fallback sphere, replaced by real ballondor.glb on load)
       const ballGrp = new T.Group();
