@@ -309,3 +309,12 @@
   - Restyled `.np.tour` in `css/styles.css` as a dark translucent glass pill with a custom **cyan → electric blue → violet → magenta** 3D glossy orb (no SVG play icon), plus `.tr`, `.tr-orb`, `.tr-haze`, `.tr-sky`, `.tr-ctl`, `.tr-bar`, `.tr-cap`, `.tr-w`, `.tr-spot`, and `.tr-end` styles.
   - Upgraded the guided tour engine in `js/app.js` to match the orb lift-off, blurred welcome screen (`"Welcome to the world of Manthan."`), top floating control pill (Play/Pause, `1×`/`1.5×`/`2×` speed, clickable progress bar with chapter ticks, Skip, `End tour`), 3D painted cloud flight (`<canvas class="tr-sky">` with `/v2/h/cloud_s.webp`), ambient Web Audio pad/wind, word-by-word captions, and Manthan's `TOUR` walkthrough + `.tr-end` card.
   - Bumped stylesheet cache-buster in `index.html` to `?v=3` and verified `node --check js/app.js` passes.
+
+## Entry 25 — Showcased YAARI (`YatriSync`) in Flagship App Section & Refined Concise Tour Script
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Cloned and inspected `https://github.com/Mannyyy-15/YatriSync` (`YAARI` — foreground group motorcycle navigation MVP).
+  - Copied `logo-transparent.png` to `images/yaari-icon.png` and updated `#lastlook` in `index.html` to tell the YAARI story: why Manthan built it (group rides splitting up after one missed turn), live route + convoy gap tracking + private rejoin routing, the 6 hats he wore (Rider & Founder, System Architect, Map & UI, Route Brain, Android Ship, Real-Time Sync), key metrics (`6-char` join codes, `90s` separation forecast, `6` convoy signals), and GitHub link (`https://github.com/Mannyyy-15/YatriSync`).
+  - Refined `TOUR` in `js/app.js` to match the concise, breezy pacing of the reference (brief home-ground overview without over-explaining every pin, moving cleanly through Journey, Highlight Reel, YAARI story, Off the Clock, Notes Wall, and Say Hi).
+  - Verified `node --check js/app.js` passes and pushed to `main`.

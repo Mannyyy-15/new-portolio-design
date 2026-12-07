@@ -340,37 +340,27 @@ void main() {
   const secY = (sel, f = 0) => { const el = $(sel); if (!el) return null; return top(el) + f * Math.max(0, el.offsetHeight - vh); };
   const TOUR = [
     // kick-off: big cards in the middle while the camera comes down out of the sky
-    { mid: 1, k: 'Kick-off', t: 'Welcome to Manthan’s home ground.', go: () => { const s = 1.7; tour.rate = .45; tour.cam = clampCam({ x: (vw - SW * s) / 2, y: 0, s }); } },
-    { mid: 1, k: 'Kick-off', t: 'I’m your commentator for today. Get comfortable, and let’s kick off.', go: () => { tour.rate = .55; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
-    // the hero: every place is a chapter
-    { k: 'The ground', t: 'This is his ground. Every place here is a chapter of his story.', go: () => { tour.rate = .8; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
-    { place: 'nsut', k: 'KVMIT · 2023–26', t: 'His college, KVMIT. That’s where the training arc began.', say: 'His college, K V M I T. That’s where the training arc began.' },
-    { place: 'mmt', k: 'PsmCodes · 2024–25', t: 'PsmCodes, the agency he co-founded. Forty-plus client websites, shipped.', say: 'P S M Codes, the agency he co-founded. Forty-plus client websites, shipped.' },
-    { place: 'oyo', k: 'Thepiecraft · Now', t: 'Thepiecraft Marketing, where he plays right now.', say: 'The Pie Craft Marketing, where he plays right now.' },
-    { place: 'eazydiner', k: 'PieCraft CRM', t: 'His flagship build, PieCraft CRM. More on that in a minute.', say: 'His flagship build, Pie Craft C R M. More on that in a minute.' },
-    { place: 'lucy', k: 'Lucy · Bought at 19', t: 'Hold on, who’s this? That’s Lucy. His dream bike, bought with his own money at nineteen.' },
-    { place: 'me', k: 'Number 4', t: 'And that’s the man himself. Number four, on the turf.' },
-    // how he got here
-    { y: () => secY('#story', .8), spot: '#tell', k: 'The story', t: 'Football taught him to read the game. Anime taught him that every hero gets a training arc. Code is where he trains.' },
-    { y: () => secY('#journey', 0), k: 'The journey', t: 'Now, let me show you how he got here. Ten stops, from Virar to Mumbai.' },
-    { walk: 2, k: '2023 · KVMIT', t: 'In 2023, he joins KVMIT in Malad, for Computer Engineering.', say: 'In 2023, he joins K V M I T in Malad, for Computer Engineering.' },
-    { walk: 4, k: '2024 · PsmCodes', t: 'In 2024, he co-founds PsmCodes, and ships forty-plus client sites.', say: 'In 2024, he co-founds P S M Codes, and ships forty-plus client sites.' },
-    { walk: 5, k: '2025 · Medkon & BTC', t: 'In 2025, it’s WordPress and Shopify work, at Medkon and Beyond The Click.' },
-    { walk: 7, k: '2026 · Thepiecraft', t: 'And in February 2026, he signs for Thepiecraft Marketing, as a full-stack developer.', say: 'And in February 2026, he signs for The Pie Craft Marketing, as a full-stack developer.' },
+    { mid: 1, k: 'Kick-off', t: 'Welcome to the world of Manthan.', go: () => { const s = 1.7; tour.rate = .45; tour.cam = clampCam({ x: (vw - SW * s) / 2, y: 0, s }); } },
+    { mid: 1, k: 'Kick-off', t: 'I’m your commentator for today. Let’s fly in.', go: () => { tour.rate = .55; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
+    // the hero: brief overview just like the reference, without over-explaining every pin
+    { k: 'The ground', t: 'This is his ground. Every place in it is a part of his story — his college, the studio he co-founded, where he builds today, and his bike Lucy.', go: () => { tour.rate = .8; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
+    // how he got here & the journey
+    { y: () => secY('#story', .8), spot: '#tell', k: 'The story', t: 'Football taught him to read the game. Code is where he trains.' },
+    { y: () => secY('#journey', 0), k: 'The journey', t: 'Now, let me show you how he got here. From Virar to Mumbai.' },
+    { walk: 2, k: '2023 · KVMIT', t: 'In 2023, he starts Computer Engineering at KVMIT in Malad.' },
+    { walk: 4, k: '2024 · PsmCodes', t: 'Then he co-founds PsmCodes, shipping forty-plus client sites under pressure.' },
+    { walk: 7, k: '2026 · Thepiecraft', t: 'And today he leads full-stack builds and headless Hydrogen at Thepiecraft Marketing.' },
     // the work
-    { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'This is the highlight reel. Every card in the box is a real project: the problem, the build, and the stack.' },
-    { y: () => secY('#brand', .35), k: 'Client sites', t: 'Then the client sites and side quests. Stores, restaurants and experiments, all live.' },
-    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Flagship · PieCraft CRM', t: 'His flagship, PieCraft CRM. One place for client relationships and the agency’s marketing workflows.', say: 'His flagship, Pie Craft C R M. One place for client relationships and the agency’s marketing workflows.' },
-    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every part', t: 'He built every part of it. Scoping, architecture, backend, frontend, shipping, and the fixes after.' },
-    { y: () => secY('#stackTrack', .7), k: 'The loadout', t: 'His loadout. React, Next.js, TypeScript, Node, and Shopify Hydrogen, among others.' },
-    { y: () => secY('#process', 0) + vh * .1, k: 'The replay', t: 'And before he writes a line of code, he watches the replay. Understand the brief, plan the data, then build in small slices.' },
+    { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'These are the builds. Real products, real businesses, and zero runtime fear.' },
+    // flagship app: YAARI (same emotional beat as LastLook!)
+    { y: () => secY('#lastlook', 0), spot: '#lastlook h2', k: 'YAARI', t: 'And then, there’s the app he built for his own rides.' },
+    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Why YAARI', t: 'Group rides kept splitting up after one missed turn. So he built YAARI — one live route, convoy gap tracking, and private rejoin routing.' },
+    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every hat', t: 'He wore every hat. Founder, architect, React and Leaflet map UI, Firebase sync, and even the Android APK.' },
     // off the clock
-    { y: () => secY('#life', 0), spot: '#life h2', k: 'Off the clock', t: 'But that’s the work. Off the clock, it’s turf, anime, repeat.' },
-    { y: () => secY('#life', 0) + vh * .45, spot: '#life img[alt*="jersey"]', k: 'Off the clock', t: 'Football in the evenings. Shirt number four, a playmaker, obviously.' },
-    { y: () => secY('#notes', 0), k: 'The wall', t: 'Before you go, leave him a note on this wall. Say hi, or tell him what you’re building.' },
-    // full time
-    { y: () => secY('#hello', 0), spot: '#hello h2', k: 'Full time', t: 'So, that’s Manthan. Open to freelance projects and full-time roles, and he usually replies within a day.' },
-    { k: 'Full time', t: 'Thanks for watching. Now, let’s make your project the main character.' },
+    { y: () => secY('#life', 0), spot: '#life h2', k: 'Off the clock', t: 'But that’s the work. Off the clock, it’s football in shirt number four, Lucy, and late-night anime.' },
+    // the wall & say hi
+    { y: () => secY('#notes', 0), k: 'The wall', t: 'Before you go, people leave notes for him on this wall. Say hi, or tell him what you’re building.' },
+    { y: () => secY('#hello', 0), spot: '#hello h2', k: 'Say hi', t: 'So, that’s Manthan. Open to ambitious builds and full-time roles — and he replies fast.' }
   ];
   const npBtn = $('#np');
   (() => {
