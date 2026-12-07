@@ -2241,8 +2241,7 @@ void main() {
   ];
   const brandSec = $('#brand'), brandRow = $('#brandRow'), brandProg = $('#brandProg');
   brandRow.innerHTML = SITES.map(x => `<a class="site" href="${x.href}" target="_blank" rel="noopener" style="--dy:${x.dy}px;--r:${x.r}deg">${x.st}<div class="win"><div class="chrome"><i></i><i></i><i></i><span>${x.url}</span></div><div class="page"><img src="/images/${x.img}" alt="${x.name} website, home page" loading="lazy"></div></div><div class="cap"><b>${x.name}</b><span>${x.kind} · visit ↗</span></div></a>`).join('');
-  let bTop = 0, bRange = 1, bShift = 0;
-  let bManual = false;
+  let brandFit = null;
   function layoutBrand() {
     if (!SITES.length) return;
     brandSec.classList.add('manual');
@@ -2417,7 +2416,6 @@ void main() {
     if (y < vh * .5) cur = navLinks.find(a => a.dataset.go === 'top') || null;
     if (navOn && navOn === cur && navInd.offsetWidth !== navOn.offsetWidth) { navInd.style.width = navOn.offsetWidth + 'px'; navInd.style.transform = `translateX(${navOn.offsetLeft}px)`; }
     if (cur !== navOn) { navOn = cur; navLinks.forEach(a => a.classList.toggle('on', a === cur)); navInd.classList.toggle('on', !!cur); if (cur) { navInd.style.width = cur.offsetWidth + 'px'; navInd.style.transform = `translateX(${cur.offsetLeft}px)`; } }
-    const inMap = y > jTop - vh * .4 && y < jTop + jRange + vh * .3, bx = boxTrack.getBoundingClientRect(), pinned = (bx.top < vh * .3 && bx.bottom > vh * .7) || (y > stTop - vh * .2 && y < stTop + stRange) || (y > rvTop - vh * .2 && y < rvTop + rvRange) || (y > bTop - vh * .2 && y < bTop + bRange);
     if (y > dockY + 3 && y > vh * .5) { if (dock.dataset.dn !== '1') dock.dataset.dn = 1; } else if (y < dockY - 3 && dock.dataset.dn) dock.dataset.dn = '';
     if (dock.classList.contains('away')) dock.classList.remove('away'); dockY = y; // the nav always stays on screen
     lateHl.forEach(h => { if (!h.classList.contains('on') && h.getBoundingClientRect().top < vh * .78) h.classList.add('on'); });
