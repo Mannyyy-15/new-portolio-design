@@ -203,7 +203,7 @@ void main() {
       });
       g.uniform1i(glU.uTex, 0); g.uniform1i(glU.uDep, 1); g.uniform1i(glU.uTexN, 2); g.uniform1i(glU.uExt, 3); g.uniform1i(glU.uExtN, 4);
       gl = g;
-      Promise.all([load('/images/hero-manthan-anime-day.webp', 0, true), load('/v2/h/depth2.png', 1, false), load(EXT_D, 3, false), load(EXT_N, 4, false)]).then(() => {
+      Promise.all([load('/images/hero-manthan-anime-day.jpg', 0, true), load('/v2/h/depth2.png', 1, false), load(EXT_D, 3, false), load(EXT_N, 4, false)]).then(() => {
         // draw first, show the canvas under the page's own copy, and only then hide that copy: nothing changes on screen at the hand-over
         glReady = true; sizeGL(); glKey = ''; drawGL(lastDraw[0], lastDraw[1], lastDraw[2], .016); glc.classList.add('on');
         requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('gl')));

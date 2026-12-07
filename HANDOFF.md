@@ -342,3 +342,10 @@
 - **Changes Made:**
   - Saved uploaded `hero-manthan-anime-night.jpg` (`images/`), `phone-day.jpg` (`v2/h/`), and `phone-night.jpg` (`v2/h/`).
   - Updated `index.html`, `css/styles.css` (`?v=5`), and `js/app.js` to serve all three uploaded images.
+
+## Entry 29 — Wired Uploaded Desktop Day Hero Image (`hero-manthan-anime-day.jpg`)
+- **Date:** 2026-12-07
+- **Status:** All 4 uploaded hero images (Desktop Day/Night + Mobile Day/Night) wired and pushed.
+- **Changes Made:**
+  - Saved uploaded `hero-manthan-anime-day.jpg` into `images/` and updated `index.html` (`?v=6`), `css/styles.css`, and `js/app.js`.
+  - Verified `node --check js/app.js` passes and pushed to `main`.
