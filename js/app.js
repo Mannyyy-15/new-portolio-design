@@ -1439,6 +1439,185 @@ void main() {
     lid.style.transform = `translate3d(0,0,${BH}px) rotateX(-72deg)`;
     wks.forEach((k, i) => setTimeout(() => { if (picked !== k) { k.z = 0; k.el.style.transition = 'transform 1.2s cubic-bezier(.2, .9, .25, 1), clip-path 1.2s cubic-bezier(.2, .9, .25, 1), box-shadow .5s, filter .5s'; k.el.style.transform = stand(0); rim(k, 0); setTimeout(() => { if (k.z === 0) k.el.style.clipPath = ''; }, 1300); } }, 800 + i * 130));
   }
+
+  /* ---------- Three.js 3D Ballon d'Or Trophy Rack ---------- */
+  (() => {
+    if (!window.THREE) return;
+    const T = window.THREE;
+    boxStage.classList.add('rack3d');
+    const cv = document.createElement('canvas'); cv.className = 'trophy-rack-cv';
+    boxStage.insertBefore(cv, boxInfo);
+    const tip = document.createElement('div'); tip.className = 'trophy-tip'; tip.setAttribute('aria-hidden', 'true');
+    boxStage.appendChild(tip);
+
+    let renderer;
+    try {
+      renderer = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    } catch (_) { boxStage.classList.remove('rack3d'); cv.remove(); tip.remove(); return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene3 = new T.Scene();
+    const cam3 = new T.PerspectiveCamera(34, 1, 0.1, 60);
+    cam3.position.set(0, 1.55, 8.2);
+    cam3.lookAt(0, 0.35, 0);
+
+    // Studio 3-point + warm cabinet lighting
+    scene3.add(new T.AmbientLight(0xFFF6E5, 0.95));
+    const keyL = new T.DirectionalLight(0xFFE7B3, 2.6); keyL.position.set(4, 7, 6); scene3.add(keyL);
+    const rimL = new T.DirectionalLight(0x88B8FF, 1.4); rimL.position.set(-5, 4, -4); scene3.add(rimL);
+    const warmL = new T.PointLight(0xFFBA42, 2.2, 16); warmL.position.set(0, 2.6, 2.2); scene3.add(warmL);
+    const underL = new T.PointLight(0xFFD57A, 1.1, 12); underL.position.set(0, -0.4, 3.2); scene3.add(underL);
+
+    // Trophy Rack / Display Cabinet group
+    const rack = new T.Group();
+    scene3.add(rack);
+
+    const woodMat = new T.MeshStandardMaterial({ color: 0x1A1822, metalness: 0.25, roughness: 0.42 });
+    const brassMat = new T.MeshStandardMaterial({ color: 0xE6B94E, metalness: 0.88, roughness: 0.24 });
+    const ledMat = new T.MeshBasicMaterial({ color: 0xFFE39A });
+    const backMat = new T.MeshStandardMaterial({ color: 0x11131B, metalness: 0.3, roughness: 0.55 });
+
+    const shelfW = 7.4, shelfD = 1.85;
+    // Lower main shelf
+    const shelf = new T.Mesh(new T.BoxGeometry(shelfW, 0.22, shelfD), woodMat);
+    shelf.position.set(0, -0.58, 0); rack.add(shelf);
+    // Brass front trim lip
+    const trim = new T.Mesh(new T.BoxGeometry(shelfW + 0.04, 0.055, 0.06), brassMat);
+    trim.position.set(0, -0.53, shelfD / 2 + 0.01); rack.add(trim);
+    // Back display wall & side pillars
+    const backWall = new T.Mesh(new T.BoxGeometry(shelfW, 2.65, 0.14), backMat);
+    backWall.position.set(0, 0.64, -shelfD / 2 + 0.05); rack.add(backWall);
+    const topCanopy = new T.Mesh(new T.BoxGeometry(shelfW, 0.16, shelfD * 0.72), woodMat);
+    topCanopy.position.set(0, 1.95, -shelfD * 0.14); rack.add(topCanopy);
+    const ledStrip = new T.Mesh(new T.BoxGeometry(shelfW - 0.5, 0.035, 0.05), ledMat);
+    ledStrip.position.set(0, 1.85, 0.15); rack.add(ledStrip);
+    [-shelfW / 2 + 0.1, shelfW / 2 - 0.1].forEach(px => {
+      const pil = new T.Mesh(new T.BoxGeometry(0.18, 2.65, shelfD * 0.72), woodMat);
+      pil.position.set(px, 0.64, -shelfD * 0.14); rack.add(pil);
+    });
+
+    // Materials for Ballon d'Or trophies
+    const goldMat = new T.MeshStandardMaterial({ color: 0xF5C443, metalness: 0.94, roughness: 0.17 });
+    const goldDarkMat = new T.MeshStandardMaterial({ color: 0xB87B14, metalness: 0.9, roughness: 0.28 });
+    const seamMat = new T.LineBasicMaterial({ color: 0x7A4A03, transparent: true, opacity: 0.6 });
+    const baseMat = new T.MeshStandardMaterial({ color: 0x161923, metalness: 0.45, roughness: 0.22 });
+
+    const trophies = WORK.map((w, i) => {
+      const grp = new T.Group();
+      const xPos = (i - (WORK.length - 1) / 2) * Math.min(1.6, 5.6 / Math.max(1, WORK.length - 1));
+      grp.position.set(xPos, -0.47, 0.12);
+
+      // Marble/obsidian stepped pedestal
+      const plinth = new T.Mesh(new T.BoxGeometry(0.96, 0.26, 0.82), baseMat);
+      plinth.position.y = 0.13; grp.add(plinth);
+      const plinthTop = new T.Mesh(new T.BoxGeometry(0.76, 0.08, 0.66), goldDarkMat);
+      plinthTop.position.y = 0.30; grp.add(plinthTop);
+      // Front engraved gold nameplate
+      const plaque = new T.Mesh(new T.BoxGeometry(0.68, 0.13, 0.03), brassMat);
+      plaque.position.set(0, 0.13, 0.415); grp.add(plaque);
+
+      // Sculpted trophy stem & collar
+      const stem = new T.Mesh(new T.CylinderGeometry(0.12, 0.24, 0.38, 24), goldDarkMat);
+      stem.position.y = 0.52; grp.add(stem);
+      const collar = new T.Mesh(new T.TorusGeometry(0.20, 0.04, 14, 32), goldMat);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 0.72; grp.add(collar);
+
+      // Ballon d'Or golden faceted football orb
+      const ballGrp = new T.Group();
+      ballGrp.position.y = 1.18;
+      const ballGeo = new T.IcosahedronGeometry(0.48, 1);
+      const ballMesh = new T.Mesh(ballGeo, goldMat);
+      const seamMesh = new T.LineSegments(new T.EdgesGeometry(ballGeo), seamMat);
+      ballGrp.add(ballMesh, seamMesh);
+      grp.add(ballGrp);
+
+      // Invisible hit box for smooth raycasting
+      const hit = new T.Mesh(new T.BoxGeometry(1.15, 1.9, 1.1), new T.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 0.85; hit.userData.idx = i; grp.add(hit);
+
+      rack.add(grp);
+      return { grp, ballGrp, hit, w, i, xPos, lift: 0, rot: i * 0.6 };
+    });
+
+    const ray = new T.Raycaster();
+    const ptr3 = new T.Vector2(99, 99);
+    let hoverIdx = -1, rackRotX = 0, rackRotY = 0;
+
+    function sizeRack() {
+      const r = boxStage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      renderer.setSize(r.width, r.height, false);
+      cam3.aspect = r.width / r.height;
+      // Frame the rack cleanly between the top heading and bottom project list
+      cam3.position.z = r.width < 860 ? 11.4 : 8.2;
+      cam3.updateProjectionMatrix();
+    }
+    addEventListener('resize', sizeRack);
+    sizeRack();
+
+    function setHover(idx) {
+      if (hoverIdx === idx) return;
+      hoverIdx = idx;
+      cv.style.cursor = idx >= 0 ? 'pointer' : '';
+      setCap(idx >= 0 ? wks[idx] : null);
+      if (idx >= 0) {
+        const w = WORK[idx], [, main, sub] = w.face;
+        tip.innerHTML = `<span class="tt-co">${w.co}</span><b class="tt-nm">${w.name}</b><span class="tt-st">${main} · ${sub}</span><span class="tt-go">Click trophy to open →</span>`;
+        const v = trophies[idx].grp.position.clone(); v.y += 1.75; v.applyMatrix4(rack.matrixWorld); v.project(cam3);
+        const r = boxStage.getBoundingClientRect();
+        tip.style.left = ((v.x * .5 + .5) * r.width).toFixed(1) + 'px';
+        tip.style.top = ((-v.y * .5 + .5) * r.height).toFixed(1) + 'px';
+        tip.classList.add('on');
+      } else tip.classList.remove('on');
+    }
+
+    cv.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect();
+      ptr3.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ptr3.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      ray.setFromCamera(ptr3, cam3);
+      const hits = ray.intersectObjects(trophies.map(t => t.hit));
+      setHover(hits.length ? hits[0].object.userData.idx : -1);
+    });
+    cv.addEventListener('pointerleave', () => { ptr3.set(99, 99); setHover(-1); });
+    cv.addEventListener('click', () => {
+      if (hoverIdx >= 0) { boxOpen = true; pick(wks[hoverIdx]); }
+    });
+    // Sync bottom project list hover with 3D trophies
+    boxInfo.addEventListener('pointerover', e => {
+      const b = e.target.closest('[data-k]');
+      if (b) { boxOpen = true; setHover(+b.dataset.k); }
+    });
+    boxInfo.addEventListener('pointerleave', () => setHover(-1));
+
+    let lastT = performance.now();
+    function tickRack(now) {
+      requestAnimationFrame(tickRack);
+      const r = boxStage.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > innerHeight + 100) return;
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+
+      // Gentle 3D tilt following cursor
+      const tx = ptr3.x > 10 ? 0 : ptr3.x * 0.14;
+      const ty = ptr3.y > 10 ? 0.04 : 0.04 - ptr3.y * 0.07;
+      rackRotY += (tx - rackRotY) * Math.min(1, dt * 5);
+      rackRotX += (ty - rackRotX) * Math.min(1, dt * 5);
+      rack.rotation.set(rackRotX, rackRotY, 0);
+
+      trophies.forEach((t, i) => {
+        const isH = i === hoverIdx;
+        const targetLift = isH ? 0.28 : 0;
+        t.lift += (targetLift - t.lift) * Math.min(1, dt * 9);
+        t.grp.position.y = -0.47 + t.lift;
+        t.rot += dt * (isH ? 1.8 : 0.45);
+        t.ballGrp.rotation.y = t.rot;
+      });
+      renderer.render(scene3, cam3);
+    }
+    requestAnimationFrame(tickRack);
+  })();
   wks.forEach(k => {
     const enter = () => { if (picked || !boxOpen) return; hoverK = k; k.el.classList.add('hover'); k.el.style.transform = stand(70); rim(k, 70); setCap(k); };
     const leave = () => { if (picked) return; k.el.classList.remove('hover'); k.el.style.transform = stand(k.z); rim(k, k.z); if (hoverK === k) { hoverK = null; setCap(null); } };

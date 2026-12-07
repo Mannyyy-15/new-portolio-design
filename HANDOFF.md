@@ -358,3 +358,12 @@
   - Updated `#box3` front label to `"Trophy Cabinet"`.
   - Preserved all 3D box-open animations, hover stat overlays, keyboard/pointer picking, and full-screen interactive case studies.
   - Bumped stylesheet cache-buster in `index.html` to `?v=7` and verified `node --check js/app.js` passes.
+
+## Entry 31 — Replaced 2D Box with Real Three.js 3D Ballon d'Or Trophy Rack
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Copied `three.min.js` into `js/three.min.js` and loaded it in `index.html` (`?v=8` stylesheet).
+  - Built a real WebGL Three.js 3D Trophy Display Rack inside `#boxStage` (`js/app.js` + `css/styles.css`): dark walnut/obsidian shelf with brass trim, recessed warm LED strip, 3-point studio lighting, and 3D faceted metallic gold **Ballon d'Or** trophies (faceted geodesic football orb + seam edges, fluted stem, torus collar, obsidian plinth, and brushed gold plaque).
+  - Wired `THREE.Raycaster` for 3D hover levitation/spin, floating frosted stats tooltip (`.trophy-tip`), `.box-info` list hover sync, and click-to-open case study.
+  - Verified `node --check js/app.js` passes and pushed to `main`.
