@@ -1440,10 +1440,19 @@ void main() {
     wks.forEach((k, i) => setTimeout(() => { if (picked !== k) { k.z = 0; k.el.style.transition = 'transform 1.2s cubic-bezier(.2, .9, .25, 1), clip-path 1.2s cubic-bezier(.2, .9, .25, 1), box-shadow .5s, filter .5s'; k.el.style.transform = stand(0); rim(k, 0); setTimeout(() => { if (k.z === 0) k.el.style.clipPath = ''; }, 1300); } }, 800 + i * 130));
   }
 
-  /* ---------- Three.js 3D Ballon d'Or Trophy Rack ---------- */
-  (() => {
-    if (!window.THREE) return;
-    const T = window.THREE;
+  /* ---------- Three.js 3D Ballon d'Or Trophy Rack (using real ballondor.glb + studio.hdr) ---------- */
+  (async () => {
+    let T = window.THREE, GLTFLoader = null, RGBELoader = null;
+    try {
+      const [mThree, mGltf, mRgbe] = await Promise.all([
+        import('https://esm.sh/three@0.160.0'),
+        import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+        import('https://esm.sh/three@0.160.0/examples/jsm/loaders/RGBELoader.js')
+      ]);
+      T = mThree; GLTFLoader = mGltf.GLTFLoader; RGBELoader = mRgbe.RGBELoader;
+    } catch (_) {}
+    if (!T) return;
+
     boxStage.classList.add('rack3d');
     const cv = document.createElement('canvas'); cv.className = 'trophy-rack-cv';
     boxStage.insertBefore(cv, boxInfo);
@@ -1456,7 +1465,7 @@ void main() {
     } catch (_) { boxStage.classList.remove('rack3d'); cv.remove(); tip.remove(); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.25;
 
     const scene3 = new T.Scene();
     const cam3 = new T.PerspectiveCamera(34, 1, 0.1, 60);
@@ -1464,11 +1473,22 @@ void main() {
     cam3.lookAt(0, 0.35, 0);
 
     // Studio 3-point + warm cabinet lighting
-    scene3.add(new T.AmbientLight(0xFFF6E5, 0.95));
-    const keyL = new T.DirectionalLight(0xFFE7B3, 2.6); keyL.position.set(4, 7, 6); scene3.add(keyL);
-    const rimL = new T.DirectionalLight(0x88B8FF, 1.4); rimL.position.set(-5, 4, -4); scene3.add(rimL);
-    const warmL = new T.PointLight(0xFFBA42, 2.2, 16); warmL.position.set(0, 2.6, 2.2); scene3.add(warmL);
-    const underL = new T.PointLight(0xFFD57A, 1.1, 12); underL.position.set(0, -0.4, 3.2); scene3.add(underL);
+    scene3.add(new T.AmbientLight(0xFFF6E5, 0.9));
+    const keyL = new T.DirectionalLight(0xFFE7B3, 2.4); keyL.position.set(4, 7, 6); scene3.add(keyL);
+    const rimL = new T.DirectionalLight(0x88B8FF, 1.3); rimL.position.set(-5, 4, -4); scene3.add(rimL);
+    const warmL = new T.PointLight(0xFFBA42, 2.0, 16); warmL.position.set(0, 2.6, 2.2); scene3.add(warmL);
+    const underL = new T.PointLight(0xFFD57A, 1.0, 12); underL.position.set(0, -0.4, 3.2); scene3.add(underL);
+
+    // Load studio HDRI environment map for authentic metallic gold reflections
+    if (RGBELoader) {
+      try {
+        const pmrem = new T.PMREMGenerator(renderer);
+        new RGBELoader().load('/v2/models/studio.hdr', tex => {
+          scene3.environment = pmrem.fromEquirectangular(tex).texture;
+          tex.dispose(); pmrem.dispose();
+        });
+      } catch (_) {}
+    }
 
     // Trophy Rack / Display Cabinet group
     const rack = new T.Group();
@@ -1480,13 +1500,10 @@ void main() {
     const backMat = new T.MeshStandardMaterial({ color: 0x11131B, metalness: 0.3, roughness: 0.55 });
 
     const shelfW = 7.4, shelfD = 1.85;
-    // Lower main shelf
     const shelf = new T.Mesh(new T.BoxGeometry(shelfW, 0.22, shelfD), woodMat);
     shelf.position.set(0, -0.58, 0); rack.add(shelf);
-    // Brass front trim lip
     const trim = new T.Mesh(new T.BoxGeometry(shelfW + 0.04, 0.055, 0.06), brassMat);
     trim.position.set(0, -0.53, shelfD / 2 + 0.01); rack.add(trim);
-    // Back display wall & side pillars
     const backWall = new T.Mesh(new T.BoxGeometry(shelfW, 2.65, 0.14), backMat);
     backWall.position.set(0, 0.64, -shelfD / 2 + 0.05); rack.add(backWall);
     const topCanopy = new T.Mesh(new T.BoxGeometry(shelfW, 0.16, shelfD * 0.72), woodMat);
@@ -1498,7 +1515,6 @@ void main() {
       pil.position.set(px, 0.64, -shelfD * 0.14); rack.add(pil);
     });
 
-    // Materials for Ballon d'Or trophies
     const goldMat = new T.MeshStandardMaterial({ color: 0xF5C443, metalness: 0.94, roughness: 0.17 });
     const goldDarkMat = new T.MeshStandardMaterial({ color: 0xB87B14, metalness: 0.9, roughness: 0.28 });
     const seamMat = new T.LineBasicMaterial({ color: 0x7A4A03, transparent: true, opacity: 0.6 });
@@ -1509,37 +1525,51 @@ void main() {
       const xPos = (i - (WORK.length - 1) / 2) * Math.min(1.6, 5.6 / Math.max(1, WORK.length - 1));
       grp.position.set(xPos, -0.47, 0.12);
 
-      // Marble/obsidian stepped pedestal
+      // Pedestal + gold nameplate
       const plinth = new T.Mesh(new T.BoxGeometry(0.96, 0.26, 0.82), baseMat);
       plinth.position.y = 0.13; grp.add(plinth);
       const plinthTop = new T.Mesh(new T.BoxGeometry(0.76, 0.08, 0.66), goldDarkMat);
       plinthTop.position.y = 0.30; grp.add(plinthTop);
-      // Front engraved gold nameplate
       const plaque = new T.Mesh(new T.BoxGeometry(0.68, 0.13, 0.03), brassMat);
       plaque.position.set(0, 0.13, 0.415); grp.add(plaque);
 
-      // Sculpted trophy stem & collar
-      const stem = new T.Mesh(new T.CylinderGeometry(0.12, 0.24, 0.38, 24), goldDarkMat);
-      stem.position.y = 0.52; grp.add(stem);
-      const collar = new T.Mesh(new T.TorusGeometry(0.20, 0.04, 14, 32), goldMat);
-      collar.rotation.x = Math.PI / 2; collar.position.y = 0.72; grp.add(collar);
-
-      // Ballon d'Or golden faceted football orb
+      // Model holder (starts with instant fallback sphere, replaced by real ballondor.glb on load)
       const ballGrp = new T.Group();
-      ballGrp.position.y = 1.18;
-      const ballGeo = new T.IcosahedronGeometry(0.48, 1);
+      ballGrp.position.y = 0.34;
+      const stem = new T.Mesh(new T.CylinderGeometry(0.12, 0.24, 0.38, 24), goldDarkMat);
+      stem.position.y = 0.18;
+      const ballGeo = new T.IcosahedronGeometry(0.46, 1);
       const ballMesh = new T.Mesh(ballGeo, goldMat);
+      ballMesh.position.y = 0.84;
       const seamMesh = new T.LineSegments(new T.EdgesGeometry(ballGeo), seamMat);
-      ballGrp.add(ballMesh, seamMesh);
+      seamMesh.position.y = 0.84;
+      ballGrp.add(stem, ballMesh, seamMesh);
       grp.add(ballGrp);
 
-      // Invisible hit box for smooth raycasting
-      const hit = new T.Mesh(new T.BoxGeometry(1.15, 1.9, 1.1), new T.MeshBasicMaterial({ visible: false }));
-      hit.position.y = 0.85; hit.userData.idx = i; grp.add(hit);
+      const hit = new T.Mesh(new T.BoxGeometry(1.15, 2.0, 1.1), new T.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 0.95; hit.userData.idx = i; grp.add(hit);
 
       rack.add(grp);
       return { grp, ballGrp, hit, w, i, xPos, lift: 0, rot: i * 0.6 };
     });
+
+    // Load real Ballon d'Or GLB model and swap into every trophy slot
+    if (GLTFLoader) {
+      new GLTFLoader().load('/v2/models/ballondor.glb', gltf => {
+        const proto = gltf.scene;
+        const box = new T.Box3().setFromObject(proto);
+        const size = box.getSize(new T.Vector3());
+        const center = box.getCenter(new T.Vector3());
+        const scale = 1.48 / Math.max(size.x, size.y, size.z, 0.001);
+        trophies.forEach(t => {
+          const clone = proto.clone(true);
+          clone.scale.setScalar(scale);
+          clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+          t.ballGrp.clear();
+          t.ballGrp.add(clone);
+        });
+      });
+    }
 
     const ray = new T.Raycaster();
     const ptr3 = new T.Vector2(99, 99);

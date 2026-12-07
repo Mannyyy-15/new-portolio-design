@@ -22,7 +22,9 @@ const MIME = {
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.mp4': 'video/mp4',
-  '.webm': 'video/webm'
+  '.webm': 'video/webm',
+  '.glb': 'model/gltf-binary',
+  '.hdr': 'application/octet-stream'
 };
 
 const NOTES_FILE = process.env.NOTES_FILE || path.join(ROOT, 'notes.json');

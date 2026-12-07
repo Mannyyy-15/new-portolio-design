@@ -367,3 +367,12 @@
   - Built a real WebGL Three.js 3D Trophy Display Rack inside `#boxStage` (`js/app.js` + `css/styles.css`): dark walnut/obsidian shelf with brass trim, recessed warm LED strip, 3-point studio lighting, and 3D faceted metallic gold **Ballon d'Or** trophies (faceted geodesic football orb + seam edges, fluted stem, torus collar, obsidian plinth, and brushed gold plaque).
   - Wired `THREE.Raycaster` for 3D hover levitation/spin, floating frosted stats tooltip (`.trophy-tip`), `.box-info` list hover sync, and click-to-open case study.
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 32 — Integrated Real `ballondor.glb` & `studio.hdr` into 3D Trophy Rack
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Changes Made:**
+  - Downloaded `v2/models/ballondor.glb` (1.20 MB) and `v2/models/studio.hdr` (1.66 MB) from `ousmaneballondor.fr` CDN.
+  - Added `.glb` and `.hdr` MIME types to `scripts/dev-server.js`.
+  - Updated the Three.js 3D Trophy Rack in `js/app.js` to load `GLTFLoader` + `RGBELoader`, apply the `studio.hdr` environment map via `PMREMGenerator`, normalize and mount `ballondor.glb` onto every obsidian/brass pedestal in the rack, and keep the instant procedural gold orb as a fallback while loading.
+  - Verified `node --check js/app.js` passes and pushed to `main`.
