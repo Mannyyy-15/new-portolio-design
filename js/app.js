@@ -1795,6 +1795,258 @@ void main() {
     </div>`;
   }
   function soonCleanup() { (initSoon.tt || []).forEach(clearTimeout); initSoon.tt = []; }
+
+  function yatrisyncCaseHTML(w) {
+    const i = WORK.indexOf(w);
+    const chips = (w.meta||[]).map(([b,t])=>`<li><b>${b}</b>${t}</li>`).join('');
+    const res = (w.res||[]).map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join('');
+    return `<div class="cs-bar"><button class="cs-close" id="csClose" type="button"><span class="ar" aria-hidden="true">?</span>Back to the box</button><a class="cs-full" href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || 'See it live'} ?</a></div>
+
+      <header class="cs-hero cs-in y-hero">
+        <span class="k"><i><svg viewBox="0 0 24 24">${ICONS[w.icon]}</svg></i>Case study ? Personal project</span>
+        <h2>YAARI / <span style="color:var(--c)">YatriSync</span></h2>
+        <p class="pitch">${w.pitch}</p>
+        <ul class="cs-meta">${chips}</ul>
+        <div class="y-hero-cta">
+          <a class="y-btn" href="${w.cs}" target="_blank" rel="noopener">See the live app ?</a>
+          <a class="y-btn ghost" href="https://github.com/Mannyyy-15/YatriSync" target="_blank" rel="noopener">View code on GitHub ?</a>
+        </div>
+      </header>
+
+      <div class="y-shot cs-in">
+        <div class="win">
+          <div class="chrome"><i></i><i></i><i></i><span>yatrisync-web.vercel.app</span></div>
+          <div class="page"><img src="${img('site-yatrisync.webp')}" alt="YatriSync web app landing page" loading="lazy"></div>
+        </div>
+        <p class="y-shot-cap">The live YAARI landing page ? built for real group rides.</p>
+      </div>
+
+      <div class="cs-body cs-in"><div>
+
+        <section class="cs-sec y-sec">
+          <h3>Chapter 1 ? The problem</h3>
+          <div>
+            <p class="y-lead">Group rides don&rsquo;t fail because of maps. They fail because <b>the convoy loses its shared picture.</b></p>
+            <p>On group rides, one wrong turn or a slow signal breaks the pack. Riders don&rsquo;t share a live position, there&rsquo;s no common route, and by the time someone calls, the gap is already big. I felt this on real rides ? so I built the tool I wanted.</p>
+            <div class="y-sim" id="ySim">
+              <div class="y-sim-top">
+                <span class="y-sim-k">Ride simulation</span>
+                <div class="y-sim-tabs" role="tablist" aria-label="Ride state">
+                  <button type="button" class="y-tab on" data-ys="together" role="tab" aria-selected="true">Together</button>
+                  <button type="button" class="y-tab" data-ys="split" role="tab" aria-selected="false">Convoy splits</button>
+                  <button type="button" class="y-tab" data-ys="rejoin" role="tab" aria-selected="false">Rejoin route</button>
+                </div>
+              </div>
+              <div class="y-sim-stage">
+                <svg class="y-map" viewBox="0 0 720 280" aria-label="Convoy map simulation">
+                  <defs>
+                    <linearGradient id="ygRoad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D9A8"/><stop offset="1" stop-color="#EBCB93"/></linearGradient>
+                    <filter id="yGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect x="0" y="0" width="720" height="280" rx="22" fill="#F7ECD8"/>
+                  <g opacity=".35" stroke="#CFAE7A" stroke-width="1" fill="none">
+                    <path d="M0 70H720M0 140H720M0 210H720M90 0V280M180 0V280M270 0V280M360 0V280M450 0V280M540 0V280M630 0V280"/>
+                  </g>
+                  <path d="M60 210 C150 200, 170 120, 260 120 S 360 170, 430 150 S 560 80, 660 90" fill="none" stroke="url(#ygRoad)" stroke-width="34" stroke-linecap="round"/>
+                  <path d="M60 210 C150 200, 170 120, 260 120 S 360 170, 430 150 S 560 80, 660 90" fill="none" stroke="#B88952" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 10" opacity=".55"/>
+                  <path id="yRejoin" d="M360 240 C390 220, 410 190, 430 150" fill="none" stroke="#2F9E6F" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 8" opacity="0"/>
+                  <g id="yAlert" opacity="0">
+                    <circle cx="430" cy="150" r="18" fill="#FF6B4A" opacity=".18"/>
+                    <circle cx="430" cy="150" r="10" fill="#FF6B4A" opacity=".28"/>
+                    <path d="M430 140v11" stroke="#FF6B4A" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="430" cy="156" r="1.8" fill="#FF6B4A"/>
+                  </g>
+                  <g id="yR1" class="y-rider"><circle r="11" fill="#2F7FD8"/><circle r="4" fill="#fff" opacity=".9"/></g>
+                  <g id="yR2" class="y-rider"><circle r="11" fill="#F2A93B"/><circle r="4" fill="#fff" opacity=".9"/></g>
+                  <g id="yR3" class="y-rider"><circle r="11" fill="#4F9E4A"/><circle r="4" fill="#fff" opacity=".9"/></g>
+                  <g id="yR4" class="y-rider"><circle r="11" fill="#FF6B4A"/><circle r="4" fill="#fff" opacity=".9"/></g>
+                  <g id="yR5" class="y-rider"><circle r="11" fill="#8B6BE8"/><circle r="4" fill="#fff" opacity=".9"/></g>
+                  <g id="yYou" opacity="0"><rect x="-18" y="-30" rx="8" width="36" height="20" fill="#13233A"/><text x="0" y="-16" text-anchor="middle" font-size="10" font-family="Bricolage Grotesque, sans-serif" fill="#fff" font-weight="700">you</text></g>
+                </svg>
+                <div class="y-sim-note" id="yNote">
+                  <b id="yNoteT">All riders together.</b>
+                  <span id="yNoteD">One ride room, one route, one live map.</span>
+                </div>
+              </div>
+              <div class="y-sim-stats">
+                <div><b id="yStatA">5/5</b><span>riders in convoy</span></div>
+                <div><b id="yStatB">0</b><span>active alerts</span></div>
+                <div><b id="yStatC">shared</b><span>route status</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cs-sec y-sec">
+          <h3>Chapter 2 ? The fix</h3>
+          <div>
+            <p class="y-lead">One ride, one code, one live map.</p>
+            <p>YAARI gives the group a single ride room. A lead creates a ride, everyone joins with a <b>6-character code</b>, and the convoy shows up on a live map. The system watches the gap and raises <b>6 convoy signals/alerts</b> (including road-hazard alerts) so separation is caught early, not after someone is lost.</p>
+
+            <div class="y-flow" id="yFlow">
+              <div class="y-flow-steps" role="tablist" aria-label="Ride flow">
+                <button type="button" class="y-step on" data-yf="0"><span>1</span><b>Create ride</b></button>
+                <button type="button" class="y-step" data-yf="1"><span>2</span><b>Share code</b></button>
+                <button type="button" class="y-step" data-yf="2"><span>3</span><b>Ride live</b></button>
+                <button type="button" class="y-step" data-yf="3"><span>4</span><b>Rejoin</b></button>
+              </div>
+              <div class="y-phone">
+                <div class="y-phone-notch"></div>
+                <div class="y-phone-ui">
+                  <p class="y-ui-k" id="yUiK">Ride room</p>
+                  <h4 id="yUiH">Start a convoy</h4>
+                  <p id="yUiP">The lead creates a ride room and gets a shareable code.</p>
+                  <div class="y-ui-main" id="yUiMain">
+                    <div class="y-code">YAARI</div>
+                    <div class="y-code-sub">ride code</div>
+                  </div>
+                  <div class="y-ui-pills" id="yUiPills">
+                    <span class="on">Create</span><span>Join</span><span>Map</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="y-feats">
+              <article class="y-feat"><span class="y-feat-n">01</span><h4>6-char join code</h4><p>Create a ride, share a code, and the whole convoy joins the same room.</p></article>
+              <article class="y-feat"><span class="y-feat-n">02</span><h4>Live convoy map</h4><p>Every rider?s position on one Leaflet map ? no ?where are you?? calls.</p></article>
+              <article class="y-feat"><span class="y-feat-n">03</span><h4>6 convoy signals</h4><p>Gap and road-hazard alerts surface separation before it becomes a lost rider.</p></article>
+              <article class="y-feat"><span class="y-feat-n">04</span><h4>One-tap rejoin</h4><p>OSRM builds a route back to the group when someone falls behind.</p></article>
+            </div>
+
+            <div class="y-signals" id="ySignals">
+              <div class="y-signals-l">
+                <p class="y-sim-k">Convoy signals (6)</p>
+                <h4 class="y-signals-h">Tap a signal to see what riders get.</h4>
+                <div class="y-sig-list">
+                  <button type="button" class="y-sig on" data-sig="0"><i class="dot" style="--d:#FFB020"></i><span>Rider lagging</span></button>
+                  <button type="button" class="y-sig" data-sig="1"><i class="dot" style="--d:#FF6B4A"></i><span>Gap growing</span></button>
+                  <button type="button" class="y-sig" data-sig="2"><i class="dot" style="--d:#F04D4D"></i><span>90s separation forecast</span></button>
+                  <button type="button" class="y-sig" data-sig="3"><i class="dot" style="--d:#E07A2F"></i><span>Road hazard alert</span></button>
+                  <button type="button" class="y-sig" data-sig="4"><i class="dot" style="--d:#2F9E6F"></i><span>Rejoin route ready</span></button>
+                  <button type="button" class="y-sig" data-sig="5"><i class="dot" style="--d:#2F7FD8"></i><span>Rider back in convoy</span></button>
+                </div>
+              </div>
+              <div class="y-sig-phone">
+                <div class="y-phone-notch"></div>
+                <div class="y-alert-card" id="yAlertCard">
+                  <p class="y-alert-tag" id="yAlertTag">Convoy signal</p>
+                  <h4 id="yAlertH">Rider lagging</h4>
+                  <p id="yAlertP">A rider drops behind the convoy pace ? YAARI flags it early so the group can react before the gap gets big.</p>
+                  <div class="y-alert-bar"><span id="yAlertBar" style="width:42%;background:#FFB020"></span></div>
+                  <div class="y-alert-meta"><span id="yAlertMeta">status: watching</span><b id="yAlertAction">Open map</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cs-sec y-sec">
+          <h3>Chapter 3 ? The rejoin</h3>
+          <div>
+            <p class="y-lead">Don&rsquo;t panic &mdash; reroute.</p>
+            <p>When a rider falls behind, YAARI forecasts separation (a <b>90-second convoy-separation forecast</b>) and uses OSRM to generate a <b>one-tap rejoin route</b> back to the group. The goal: fewer calls, less guessing, and nobody riding alone.</p>
+            <ul class="cs-res">${res}</ul>
+          </div>
+        </section>
+
+        <section class="cs-sec y-sec">
+          <h3>Chapter 4 ? Build &amp; ship</h3>
+          <div>
+            <p class="y-lead">Built end to end, solo.</p>
+            <p>I owned the product, the map UI, the real-time sync, and the Android build ? the same full-stack approach I use for client work, but this one came from my own problem.</p>
+            <div class="y-stack" aria-label="Stack">
+              <span>React 19</span><span>TypeScript</span><span>Leaflet</span><span>Firebase</span><span>Express</span><span>OSRM</span><span>Capacitor 8</span><span>Android APK</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="cs-sec y-sec">
+          <h3>Want to try it?</h3>
+          <div class="cs-end">
+            <a href="${w.cs}" target="_blank" rel="noopener">See YAARI live ?</a>
+            <a href="https://github.com/Mannyyy-15/YatriSync" target="_blank" rel="noopener" style="background:transparent;color:var(--ink);border:1px solid rgba(19,35,58,.18)">View code on GitHub ?</a>
+            <button type="button" data-close>Back to the box</button>
+          </div>
+        </section>
+        ${fbHTML(w.name, ['The problem', 'The fix', 'The rejoin', 'The build'])}
+      </div></div>`;
+  }
+
+  function initYatriCase() {
+    const root = csEl; if (!root) return;
+    const tabs = [...root.querySelectorAll('[data-ys]')];
+    const map = root.querySelector('.y-map'); if (!tabs.length || !map) return;
+    const riders = ['yR1','yR2','yR3','yR4','yR5'].map(id=>root.querySelector('#'+id));
+    const rejoin = root.querySelector('#yRejoin');
+    const alert = root.querySelector('#yAlert');
+    const you = root.querySelector('#yYou');
+    const noteT = root.querySelector('#yNoteT');
+    const noteD = root.querySelector('#yNoteD');
+    const sA = root.querySelector('#yStatA');
+    const sB = root.querySelector('#yStatB');
+    const sC = root.querySelector('#yStatC');
+    const pts = {
+      together: [[120,182],[190,150],[260,120],[340,146],[430,150]],
+      split:    [[120,182],[190,150],[260,120],[340,146],[360,240]],
+      rejoin:   [[150,175],[210,140],[290,125],[360,140],[430,150]]
+    };
+    function place(state){
+      const p = pts[state] || pts.together;
+      riders.forEach((g,i)=>{ if(!g) return; const [x,y]=p[i]; g.style.transform = `translate(${x}px,${y}px)`; g.style.transition = 'transform .8s cubic-bezier(.22,1,.36,1)'; });
+      if(rejoin) rejoin.style.opacity = state === 'rejoin' ? '1' : '0';
+      if(alert) alert.style.opacity = state === 'split' ? '1' : '0';
+      if(you) { you.style.opacity = state === 'split' ? '1' : '0'; you.style.transform = 'translate(360px,240px)'; }
+      if(state==='together'){ noteT.textContent='All riders together.'; noteD.textContent='One ride room, one route, one live map.'; sA.textContent='5/5'; sB.textContent='0'; sC.textContent='shared'; }
+      if(state==='split'){ noteT.textContent='One rider drifts off route.'; noteD.textContent='YAARI detects the gap and raises a convoy alert before the group loses them.'; sA.textContent='4/5'; sB.textContent='1'; sC.textContent='gap detected'; }
+      if(state==='rejoin'){ noteT.textContent='One-tap rejoin route.'; noteD.textContent='OSRM plots a route back to the convoy ? fewer calls, less guessing.'; sA.textContent='5/5'; sB.textContent='0'; sC.textContent='rejoined'; }
+    }
+    tabs.forEach(btn=>btn.addEventListener('click', ()=>{
+      tabs.forEach(b=>{ b.classList.toggle('on', b===btn); b.setAttribute('aria-selected', b===btn?'true':'false'); });
+      place(btn.dataset.ys);
+    }));
+    place('together');
+
+    // flow demo
+    const steps = [...root.querySelectorAll('[data-yf]')];
+    const uiK=root.querySelector('#yUiK'), uiH=root.querySelector('#yUiH'), uiP=root.querySelector('#yUiP'), uiMain=root.querySelector('#yUiMain'), uiPills=root.querySelector('#yUiPills');
+    const flow = [
+      {k:'Ride room', h:'Start a convoy', p:'The lead creates a ride room and gets a shareable code.', main:'<div class="y-code">YAARI</div><div class="y-code-sub">ride code</div>', pills:['Create','Join','Map'], on:0},
+      {k:'Join with code', h:'6 characters. You?re in.', p:'Everyone enters the same code and lands on the same convoy.', main:'<div class="y-code y-code-big">K7M 4Q2</div><div class="y-code-sub">share this code</div>', pills:['Create','Join','Map'], on:1},
+      {k:'Live convoy', h:'See the whole group.', p:'Live positions, route sync, and convoy signals on one map.', main:'<div class="y-mini-map"><i style="left:22%;top:62%"></i><i style="left:38%;top:44%;background:#F2A93B"></i><i style="left:55%;top:36%;background:#4F9E4A"></i><i style="left:70%;top:28%;background:#8B6BE8"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M10 48 C28 42,35 25,50 24 S72 30,90 14" fill="none" stroke="#B88952" stroke-width="2.5" stroke-dasharray="4 4"/></svg></div><div class="y-code-sub">5 riders ? live</div>', pills:['Route','Alerts','Live'], on:2},
+      {k:'Rejoin', h:'Fell behind? Reroute.', p:'A 90-second forecast + OSRM gives a one-tap route back to the group.', main:'<div class="y-rejoin-ui"><b>Gap detected</b><span>90s separation forecast</span><em>One-tap rejoin route ?</em></div>', pills:['Forecast','OSRM','Rejoin'], on:2}
+    ];
+    function setFlow(i){
+      const d=flow[i]||flow[0];
+      steps.forEach((b,n)=>b.classList.toggle('on', n===i));
+      if(uiK) uiK.textContent=d.k; if(uiH) uiH.textContent=d.h; if(uiP) uiP.textContent=d.p;
+      if(uiMain) uiMain.innerHTML=d.main;
+      if(uiPills) uiPills.innerHTML=d.pills.map((p,n)=>'<span class="'+(n===d.on?'on':'')+'">'+p+'</span>').join('');
+    }
+    steps.forEach(btn=>btn.addEventListener('click', ()=>setFlow(+btn.dataset.yf||0)));
+    setFlow(0);
+
+    // signals demo
+    const sigs=[...root.querySelectorAll('[data-sig]')];
+    const aTag=root.querySelector('#yAlertTag'), aH=root.querySelector('#yAlertH'), aP=root.querySelector('#yAlertP'), aBar=root.querySelector('#yAlertBar'), aMeta=root.querySelector('#yAlertMeta'), aAction=root.querySelector('#yAlertAction');
+    const sigData=[
+      {tag:'Convoy signal', h:'Rider lagging', p:'A rider drops behind the convoy pace ? YAARI flags it early so the group can react before the gap gets big.', w:'42%', c:'#FFB020', meta:'status: watching', action:'Open map'},
+      {tag:'Convoy signal', h:'Gap growing', p:'The distance keeps increasing. The group sees the split forming in real time, not after a phone call.', w:'68%', c:'#FF6B4A', meta:'status: gap increasing', action:'Ping rider'},
+      {tag:'Forecast', h:'90s separation forecast', p:'YAARI predicts the convoy will separate if the pace continues ? giving time to slow down or reroute.', w:'90%', c:'#F04D4D', meta:'forecast: 90 seconds', action:'Slow convoy'},
+      {tag:'Road alert', h:'Road hazard alert', p:'A hazard is flagged for the convoy so riders behind don?t hit the same surprise at speed.', w:'55%', c:'#E07A2F', meta:'alert: hazard ahead', action:'View hazard'},
+      {tag:'Rejoin', h:'Rejoin route ready', p:'OSRM calculates a one-tap route from the rider?s position back to the convoy.', w:'100%', c:'#2F9E6F', meta:'route: ready', action:'Start rejoin'},
+      {tag:'Resolved', h:'Rider back in convoy', p:'The rider reaches the group and the convoy returns to a shared, live state.', w:'100%', c:'#2F7FD8', meta:'status: back together', action:'All good'}
+    ];
+    function setSig(i){
+      const d=sigData[i]||sigData[0];
+      sigs.forEach((b,n)=>b.classList.toggle('on', n===i));
+      if(aTag) aTag.textContent=d.tag; if(aH) aH.textContent=d.h; if(aP) aP.textContent=d.p;
+      if(aBar){ aBar.style.width=d.w; aBar.style.background=d.c; }
+      if(aMeta) aMeta.textContent=d.meta; if(aAction) aAction.textContent=d.action;
+    }
+    sigs.forEach(btn=>btn.addEventListener('click', ()=>setSig(+btn.dataset.sig||0)));
+    setSig(0);
+  }
   function initSoon(w) {
     soonCleanup(); const root = csEl, later = (f, ms) => initSoon.tt.push(setTimeout(f, ms));
     // the title types itself, the sections fill in, and it starts over, like a draft being worked on
@@ -1849,6 +2101,7 @@ void main() {
     $('.cs-theme', r).addEventListener('click', () => { const t = $('#themeBtn'); if (t) t.click(); });
   }
   function csHTML(w) {
+    if (w.id === 'yatrisync') return yatrisyncCaseHTML(w);
     
     const i = WORK.indexOf(w);
     return `<div class="cs-bar"><button class="cs-close" id="csClose" type="button"><span class="ar" aria-hidden="true">←</span>Back to the box</button><a class="cs-full" href="${w.cs}" target="_blank" rel="noopener">${w.csLabel || 'Full case study'} ↗</a></div>
@@ -1880,7 +2133,7 @@ void main() {
   function expand(k) {
     const r = k.el.getBoundingClientRect();
     csEl.style.setProperty('--t', k.w.t); csEl.style.setProperty('--c', k.w.c);
-    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); phCar(csEl); csBar(k.w);
+    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); if (k.w.id === 'yatrisync') initYatriCase(); phCar(csEl); csBar(k.w);
     csEl.style.transition = 'none'; csEl.style.clipPath = rectClip(r); csEl.classList.add('open');
     // a flat copy of the card grows with the page, then melts into it
     const g = k.el.cloneNode(true); g.classList.add('wk-ghost'); g.classList.remove('hover'); g.removeAttribute('aria-label');
@@ -1902,7 +2155,7 @@ void main() {
     const k = wks.find(x => x.w.id === id); if (!k || picked) return;
     picked = k; csFrom = from; const r = from.getBoundingClientRect(); setRoute(k.w);
     csEl.style.setProperty('--t', k.w.t); csEl.style.setProperty('--c', k.w.c);
-    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); phCar(csEl); csBar(k.w);
+    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); if (k.w.id === 'yatrisync') initYatriCase(); phCar(csEl); csBar(k.w);
     csEl.style.transition = 'none'; csEl.style.clipPath = rectClip(r); csEl.classList.add('open'); csEl.offsetWidth;
     csEl.style.transition = 'clip-path .9s cubic-bezier(.7, 0, .2, 1)'; csEl.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
     lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden';
@@ -1931,7 +2184,7 @@ void main() {
     picked.el.style.opacity = 1; picked.el.style.transform = stand(0); rim(picked, 0); picked.z = 0;
     picked = k; k.el.style.transform = faced(k); k.el.style.opacity = 0; setRoute(k.w, 'replace');
     csEl.style.setProperty('--t', k.w.t); csEl.style.setProperty('--c', k.w.c);
-    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); phCar(csEl); csBar(k.w);
+    csEl.innerHTML = csHTML(k.w); csEl.scrollTop = 0; csEl.classList.toggle('soon', !!SOON[k.w.id]); if (SOON[k.w.id]) initSoon(k.w); if (k.w.id === 'yatrisync') initYatriCase(); phCar(csEl); csBar(k.w);
     $('#csClose').focus({ preventScroll: true });
   }
   /* ---------- addresses: every case study and section gets its own link and tab title ---------- */
