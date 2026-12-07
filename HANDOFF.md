@@ -318,3 +318,12 @@
   - Copied `logo-transparent.png` to `images/yaari-icon.png` and updated `#lastlook` in `index.html` to tell the YAARI story: why Manthan built it (group rides splitting up after one missed turn), live route + convoy gap tracking + private rejoin routing, the 6 hats he wore (Rider & Founder, System Architect, Map & UI, Route Brain, Android Ship, Real-Time Sync), key metrics (`6-char` join codes, `90s` separation forecast, `6` convoy signals), and GitHub link (`https://github.com/Mannyyy-15/YatriSync`).
   - Refined `TOUR` in `js/app.js` to match the concise, breezy pacing of the reference (brief home-ground overview without over-explaining every pin, moving cleanly through Journey, Highlight Reel, YAARI story, Off the Clock, Notes Wall, and Say Hi).
   - Verified `node --check js/app.js` passes and pushed to `main`.
+
+## Entry 26 — Fixed Tour Scroll Lock, Added YAARI Inline Icons & Restored Corkboard Vinyl
+- **Date:** 2026-12-07
+- **Status:** Complete, verified, and pushed to GitHub.
+- **Root Cause & Fixes:**
+  - **Tour stuck on hero:** `lockPage(true)` had called `lenis.stop()` and `document.documentElement.style.overflow = 'hidden'`, which blocked `goTo(y)` from scrolling past the hero. Replaced with non-blocking `wheel`/`touchmove` input prevention while keeping `lenis` active so `goTo(y)` and `walkTo()` smoothly advance through every section.
+  - **Expanded Tour Script:** Added full cinematic beats across Valley, Story, Journey (`KVMIT`, `PsmCodes`, `Medkon & BTC`, `Thepiecraft`), Work, Client sites, YAARI story & hats, Stack, Replay, Off the clock, Notes wall, and Say hi.
+  - **YAARI (`#llRev`) Styling:** Added the inline rounded app icon (`yaari-icon.png`), FindMy radar icon, and pin icon matching the reference's `"It's like FindMy, but for..."` highlight style.
+  - **Pin Wall (`#life`):** Restored the center draggable spinning vinyl disc (`"On repeat · Late-night mix"`) so the corkboard layout matches the reference.

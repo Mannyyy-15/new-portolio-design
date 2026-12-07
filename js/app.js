@@ -342,22 +342,30 @@ void main() {
     // kick-off: big cards in the middle while the camera comes down out of the sky
     { mid: 1, k: 'Kick-off', t: 'Welcome to the world of Manthan.', go: () => { const s = 1.7; tour.rate = .45; tour.cam = clampCam({ x: (vw - SW * s) / 2, y: 0, s }); } },
     { mid: 1, k: 'Kick-off', t: 'I’m your commentator for today. Let’s fly in.', go: () => { tour.rate = .55; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
-    // the hero: brief overview just like the reference, without over-explaining every pin
+    // the valley: brief overview without over-explaining every pin
     { k: 'The ground', t: 'This is his ground. Every place in it is a part of his story — his college, the studio he co-founded, where he builds today, and his bike Lucy.', go: () => { tour.rate = .8; tour.cam = { x: baseX, y: baseY, s: 1 }; } },
-    // how he got here & the journey
-    { y: () => secY('#story', .8), spot: '#tell', k: 'The story', t: 'Football taught him to read the game. Code is where he trains.' },
-    { y: () => secY('#journey', 0), k: 'The journey', t: 'Now, let me show you how he got here. From Virar to Mumbai.' },
-    { walk: 2, k: '2023 · KVMIT', t: 'In 2023, he starts Computer Engineering at KVMIT in Malad.' },
-    { walk: 4, k: '2024 · PsmCodes', t: 'Then he co-founds PsmCodes, shipping forty-plus client sites under pressure.' },
-    { walk: 7, k: '2026 · Thepiecraft', t: 'And today he leads full-stack builds and headless Hydrogen at Thepiecraft Marketing.' },
+    // how he got here
+    { y: () => secY('#story', .8), spot: '#tell', k: 'The story', t: 'Football taught him tactical speed. Anime taught him every hero gets a training arc. Code is where he trains.' },
+    // the journey
+    { y: () => secY('#journey', 0), k: 'The journey', t: 'Now, let me show you how he got here. Ten stops, from Virar to Mumbai.' },
+    { walk: 2, k: '2023 · KVMIT', t: 'In 2023, he starts Computer Engineering at KVMIT in Malad — and begins shipping real code.' },
+    { walk: 4, k: '2024 · PsmCodes', t: 'Then he co-founds PsmCodes, leading delivery across forty-plus commercial sites under pressure.' },
+    { walk: 5, k: '2025 · Medkon & BTC', t: 'Through 2025, it’s WordPress and headless Shopify work with teams at Medkon and Beyond The Click.' },
+    { walk: 7, k: '2026 · Thepiecraft', t: 'And in 2026, he signs for Thepiecraft Marketing — leading full-stack builds and Hydrogen storefronts.' },
     // the work
-    { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'These are the builds. Real products, real businesses, and zero runtime fear.' },
+    { y: () => secY('#boxTrack', .55), k: 'The highlight reel', t: 'These are the builds. Real products for real businesses — CRMs, offline-first POS, and 3D luxury storefronts.' },
+    { y: () => secY('#brand', .35), k: 'Client sites', t: 'Stores, hospitality brands and side quests, all live in production.' },
     // flagship app: YAARI (same emotional beat as LastLook!)
     { y: () => secY('#lastlook', 0), spot: '#lastlook h2', k: 'YAARI', t: 'And then, there’s the app he built for his own rides.' },
-    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Why YAARI', t: 'Group rides kept splitting up after one missed turn. So he built YAARI — one live route, convoy gap tracking, and private rejoin routing.' },
-    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every hat', t: 'He wore every hat. Founder, architect, React and Leaflet map UI, Firebase sync, and even the Android APK.' },
+    { y: () => secY('#llRevTrack', .95), spot: '#llRev', k: 'Why YAARI', t: 'Group rides kept splitting up after one missed turn. So he built YAARI — FindMy, but for convoy rides.' },
+    { y: () => secY('#llRoles', 0) - vh * .25, spot: '#llRoles', k: 'Every hat', t: 'He wore every hat. Rider, system architect, React and Leaflet map UI, Firebase telemetry, and the Android APK.' },
+    { y: () => secY('.ll-stats', 0) - vh * .35, spot: '.ll-stats', k: 'In action', t: 'Six-character join codes, a ninety-second separation forecast, and live convoy signals so nobody gets left behind.' },
+    // stack & process
+    { y: () => secY('#stackTrack', .7), k: 'The loadout', t: 'His loadout: React, Next.js, TypeScript, Node, and Shopify Hydrogen — built for ninety-nine-plus Core Web Vitals.' },
+    { y: () => secY('#process', 0) + vh * .1, k: 'The replay', t: 'Before he writes a line of code, he watches the replay — scope the data, then ship in clean slices.' },
     // off the clock
     { y: () => secY('#life', 0), spot: '#life h2', k: 'Off the clock', t: 'But that’s the work. Off the clock, it’s football in shirt number four, Lucy, and late-night anime.' },
+    { y: () => secY('#life', 0) + vh * .35, spot: '#life .item.about', k: 'Off the clock', t: 'Turf battles in Virar and Mumbai, one more episode at 1 AM, and rebuilding things to make them faster.' },
     // the wall & say hi
     { y: () => secY('#notes', 0), k: 'The wall', t: 'Before you go, people leave notes for him on this wall. Say hi, or tell him what you’re building.' },
     { y: () => secY('#hello', 0), spot: '#hello h2', k: 'Say hi', t: 'So, that’s Manthan. Open to ambitious builds and full-time roles — and he replies fast.' }
@@ -573,9 +581,18 @@ void main() {
       if (useAc) paused ? ac.suspend() : ac.resume();
       if (synth) paused ? synth.pause() : synth.resume();
     }
+    const blockInput = e => { if (on) e.preventDefault(); };
     function lockPage(lock) {
-      if (lock) { unfocus && focusId && unfocus(); lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('touring'); }
-      else { document.documentElement.classList.remove('touring'); document.documentElement.style.overflow = ''; lenis && lenis.start(); }
+      if (lock) {
+        unfocus && focusId && unfocus();
+        document.documentElement.classList.add('touring');
+        addEventListener('wheel', blockInput, { passive: false });
+        addEventListener('touchmove', blockInput, { passive: false });
+      } else {
+        document.documentElement.classList.remove('touring');
+        removeEventListener('wheel', blockInput);
+        removeEventListener('touchmove', blockInput);
+      }
     }
     const placeOn = id => {
       $$('.pin', scene).forEach(b => b.classList.toggle('on', b.dataset.id === id));
@@ -684,7 +701,13 @@ void main() {
           root.classList.add('low');
           if (s.go) { placeOn(null); s.go(); spEl.style.opacity = 0; }
           else if (s.place !== undefined) { placeOn(s.place); spEl.style.opacity = 0; }
-          else if (s.walk !== undefined) { placeOn(null); walkTo(s.walk); spEl.style.opacity = 0; }
+          else if (s.walk !== undefined) {
+            placeOn(null);
+            const jy = secY('#journey', 0);
+            if (jy != null && Math.abs(Y() - jy) > vh * .6) goTo(Math.max(0, jy), 1.2);
+            walkTo(s.walk);
+            spEl.style.opacity = 0;
+          }
           else if (s.y) {
             placeOn(null);
             const y = s.y();
